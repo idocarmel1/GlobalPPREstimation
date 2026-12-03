@@ -1,8 +1,8 @@
 /* Selected trend ecosystems must not inherit captions from saved other models. */
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
-const source=fs.readFileSync(path.resolve(__dirname,'../../project_core/maps/researcher_review.js'),'utf8');
+const source=['researcher_group_scope.js','researcher_review.js'].map(script=>fs.readFileSync(path.resolve(__dirname,'../../project_core/maps',script),'utf8')).join('\n');
 const units={
-  reviewed:{default_model:0,models:[{id:'r',display_ppr_excluded_group_ids:['g1','g2','g3','g4','g5','g6']},{id:'plain'}]},
+  reviewed:{default_model:0,models:[{id:'r',display_ppr_excluded_group_ids:['g1','g2','g3','g4','g5','g6','Pinnipeds']},{id:'plain'}]},
   pending:{default_model:'p',models:[{id:'p'}]}
 };
 const settings={models:{reviewed:'r',pending:'p'},selections:{'reviewed::r':['g0']}};

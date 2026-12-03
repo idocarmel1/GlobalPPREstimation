@@ -40,7 +40,7 @@ DEFAULT_DIAGNOSTIC_THRESHOLDS = {
 class PPRCalculator:
 
     # constructors:
-    def __init__(self, model_number: int | str, underdetermined: bool = False, zero_catch: bool = True, zero_biomass_accum: bool = True, default_gs: bool = True, weight_flow: float = 1.0, weight_guess: float = 1.0, normalize_DC: bool = False, DC_tol: float = 0.001, balance_BA_after_DC_normalization: bool = True, use_ee_floor: bool = True, ee_floor: float = 0.1, ee_threshold: float = 0.1, refresh_missing_biomass_accum: bool = False) -> None:
+    def __init__(self, model_number: int | str, underdetermined: bool = False, zero_catch: bool = True, zero_biomass_accum: bool = True, default_gs: bool = True, weight_flow: float = 1.0, weight_guess: float = 1.0, normalize_DC: bool = False, DC_tol: float = 0.001, balance_BA_after_DC_normalization: bool = True, use_ee_floor: bool = True, ee_floor: float = 0.1, ee_threshold: float = 0.1, refresh_missing_biomass_accum: bool = False, *, use_ge_floor: bool = True, ge_floor: float = 0.03) -> None:
         """Primary constructor: build the calculator directly from a model identifier.
 
         Loads a ModelData from the given model number / json filepath, delegates to
@@ -73,6 +73,9 @@ class PPRCalculator:
                 this value, independently of ee_floor. Defaults to 0.1.
             refresh_missing_biomass_accum (bool): recompute source-missing living BA
                 after finalized flows when zero_biomass_accum=False. Defaults to False.
+            use_ge_floor (bool): apply a consumer GE floor before the EE floor.
+                Defaults to True. Extra production enters the same external export sink.
+            ge_floor (float): minimum consumer P/Q when enabled. Defaults to 0.03.
 
         Returns:
             None. Populates self in place.
@@ -90,18 +93,18 @@ class PPRCalculator:
             DC_tol=DC_tol,
             balance_BA_after_DC_normalization=balance_BA_after_DC_normalization,
             use_ee_floor=use_ee_floor, ee_floor=ee_floor, ee_threshold=ee_threshold,
-            refresh_missing_biomass_accum=refresh_missing_biomass_accum
+            refresh_missing_biomass_accum=refresh_missing_biomass_accum,
+            use_ge_floor=use_ge_floor, ge_floor=ge_floor,
         )
         self.__dict__.update(instance.__dict__)
          
     @classmethod
-    def from_dict(cls, data_dict: dict, underdetermined: Optional[bool] = None, zero_catch: Optional[bool] = None, zero_biomass_accum: Optional[bool] = None, default_gs: Optional[bool] = None, weight_flow: Optional[float] = None, weight_guess: Optional[float] = None, normalize_DC: Optional[bool] = None, DC_tol: Optional[float] = None, balance_BA_after_DC_normalization: Optional[bool] = None, use_ee_floor: Optional[bool] = None, ee_floor: Optional[float] = None, ee_threshold: Optional[float] = None, refresh_missing_biomass_accum: Optional[bool] = None) -> "PPRCalculator":
+    def from_dict(cls, data_dict: dict, underdetermined: Optional[bool] = None, zero_catch: Optional[bool] = None, zero_biomass_accum: Optional[bool] = None, default_gs: Optional[bool] = None, weight_flow: Optional[float] = None, weight_guess: Optional[float] = None, normalize_DC: Optional[bool] = None, DC_tol: Optional[float] = None, balance_BA_after_DC_normalization: Optional[bool] = None, use_ee_floor: Optional[bool] = None, ee_floor: Optional[float] = None, ee_threshold: Optional[float] = None, refresh_missing_biomass_accum: Optional[bool] = None, *, use_ge_floor: Optional[bool] = None, ge_floor: Optional[float] = None) -> "PPRCalculator":
         """Alternative constructor: rebuild an instance from a dict of pre-existing attributes.
 
         Used to reconstruct a calculator from a previously serialized state (e.g. a toy model)
-        rather than from a ModelData / file. The dict is copied onto a blank instance and the
-        full pipeline (apply_ecopath_defaults -> optional apply_lim -> _fill_properties ->
-        _sort) is re-run so the result is fully consistent.
+        rather than from a ModelData / file. A completed state is copied as supplied.
+        Seed data and explicit loader overrides run the completion pipeline.
 
         Args:
             data_dict (dict): mapping of attribute name -> value to seed the instance with;
@@ -125,6 +128,9 @@ class PPRCalculator:
                 the saved value (0.1 if absent). Independent of the replacement ee_floor.
             refresh_missing_biomass_accum (bool): final-flow completion of source-missing
                 living BA; None inherits the saved value (False if absent).
+            use_ge_floor (bool): None inherits the saved setting. Fresh seed data
+                defaults to True and completed historical states default to False.
+            ge_floor (float): None inherits the saved value (0.03 if absent).
 
         Returns:
             PPRCalculator: a fully built, sorted instance.
@@ -147,22 +153,33 @@ class PPRCalculator:
         default_gs, weight_flow, weight_guess = (arguments[k] for k in ('default_gs','weight_flow','weight_guess'))
         normalize_DC, DC_tol, balance_BA_after_DC_normalization = (arguments[k] for k in ('normalize_DC','DC_tol','balance_BA_after_DC_normalization'))
         refresh_missing_biomass_accum = arguments['refresh_missing_biomass_accum']
-        use_ee_floor = (getattr(instance, 'use_ee_floor', True) if use_ee_floor is None else use_ee_floor)
-        ee_floor = (getattr(instance, 'ee_floor', .1) if ee_floor is None else ee_floor)
-        ee_threshold = (getattr(instance, 'ee_threshold', .1) if ee_threshold is None else ee_threshold)
-        cls.validate_ee_floor(use_ee_floor, ee_floor, ee_threshold)
-        if getattr(instance, '_ee_floor_base', None) is not None:
-            # A serialized completed state is already audited. Re-running the
-            # loader would reinterpret effective mortality as source mortality.
-            if not loader_requested:
-                return instance.apply_ee_floor(use_ee_floor, ee_floor, ee_threshold)._sort()
-            # Explicit loader overrides operate on the pre-floor table. The
-            # new sink must never become an input to source completion.
-            for key, value in instance._ee_floor_base.items():
-                setattr(instance, key, deepcopy(value))
-            for key in ('_ee_floor_base','external_mortality_export','balanced_model'):
-                instance.__dict__.pop(key, None)
-            instance.use_ee_floor = False
+        ee_override = any(value is not None for value in (use_ee_floor, ee_floor, ee_threshold))
+        use_ee_floor = (getattr(instance, 'use_ee_floor', inherited.get('use_ee_floor', True))
+                        if use_ee_floor is None else use_ee_floor)
+        ee_floor = (getattr(instance, 'ee_floor', inherited.get('ee_floor', .1))
+                    if ee_floor is None else ee_floor)
+        ee_threshold = (getattr(instance, 'ee_threshold', inherited.get('ee_threshold', .1))
+                        if ee_threshold is None else ee_threshold)
+        completed = all(name in data_dict for name in (
+            'p', 'q', 'growth', 'EE', 'GE', 'M0', 'respiration', 'egestion',
+            'catch', 'predation', 'net_migration', 'det_export'))
+        use_ge_floor = (getattr(instance, 'use_ge_floor', inherited.get('use_ge_floor', not completed))
+                        if use_ge_floor is None else use_ge_floor)
+        ge_floor = (getattr(instance, 'ge_floor', inherited.get('ge_floor', .03))
+                    if ge_floor is None else ge_floor)
+        ee = (use_ee_floor, ee_floor, ee_threshold)
+        ge = (use_ge_floor, ge_floor)
+        cls.validate_ee_floor(*ee)
+        cls.validate_ge_floor(*ge)
+        if completed and not loader_requested:
+            instance.n_groups = len(instance._groups_df)
+            return instance._configure_floors(ee if ee_override else None, ge)._sort()
+
+        # Explicit loader overrides start from the table before either floor.
+        seabirds = instance._remove_seabird_routing()
+        instance._restore_floor_baseline()
+        for key in ('use_ee_floor', 'ee_floor_ledger', 'balanced_model'):
+            instance.__dict__.pop(key, None)
         instance._initialization_settings = {**arguments, 'use_ee_floor':use_ee_floor,
             'ee_floor':ee_floor, 'ee_threshold':ee_threshold}
 
@@ -205,10 +222,11 @@ class PPRCalculator:
         # sort according to seq:
         instance = instance._sort()
         
-        return instance.apply_ee_floor(use_ee_floor, ee_floor, ee_threshold)
+        instance._configure_floors(ee, ge)
+        return instance.apply_seabird_mortality_routing(seabirds)
 
     @classmethod
-    def from_modeldata(cls, modeldata: ModelData, underdetermined: bool = False, zero_catch: bool = True, zero_biomass_accum: bool = True, default_gs: bool = True, weight_flow: float = 1.0, weight_guess: float = 1.0, normalize_DC: bool = False, DC_tol: float = 0.001, balance_BA_after_DC_normalization: bool = True, use_ee_floor: bool = True, ee_floor: float = 0.1, ee_threshold: float = 0.1, refresh_missing_biomass_accum: bool = False) -> "PPRCalculator":
+    def from_modeldata(cls, modeldata: ModelData, underdetermined: bool = False, zero_catch: bool = True, zero_biomass_accum: bool = True, default_gs: bool = True, weight_flow: float = 1.0, weight_guess: float = 1.0, normalize_DC: bool = False, DC_tol: float = 0.001, balance_BA_after_DC_normalization: bool = True, use_ee_floor: bool = True, ee_floor: float = 0.1, ee_threshold: float = 0.1, refresh_missing_biomass_accum: bool = False, *, use_ge_floor: bool = True, ge_floor: float = 0.03) -> "PPRCalculator":
         """Core constructor used by __init__: build the calculator from a loaded ModelData.
 
         Copies the groups table, diet-composition (DC) matrix, detritus-fate matrix and the
@@ -244,6 +262,9 @@ class PPRCalculator:
                 BA after finalized flows, before the EE floor. Requires
                 zero_biomass_accum=False. Source-known BA and all other flows stay fixed.
                 Defaults to False, preserving historical construction behavior.
+            use_ge_floor (bool): apply the consumer GE floor before the EE step.
+                Defaults to True.
+            ge_floor (float): minimum consumer P/Q when enabled. Defaults to 0.03.
 
         Returns:
             PPRCalculator: a fully built, sorted instance.
@@ -253,6 +274,7 @@ class PPRCalculator:
         """
         instance = cls.__new__(cls)
         cls.validate_ee_floor(use_ee_floor, ee_floor, ee_threshold)
+        cls.validate_ge_floor(use_ge_floor, ge_floor)
         instance._initialization_settings = dict(underdetermined=underdetermined,
             zero_catch=zero_catch, zero_biomass_accum=zero_biomass_accum,
             default_gs=default_gs, weight_flow=weight_flow, weight_guess=weight_guess,
@@ -317,7 +339,8 @@ class PPRCalculator:
         # sort:
         instance._sort()
 
-        return instance.apply_ee_floor(use_ee_floor, ee_floor, ee_threshold)
+        return instance._configure_floors(
+            (use_ee_floor, ee_floor, ee_threshold), (use_ge_floor, ge_floor))
 
     def _initialize_discard_returns(self) -> None:
         """Validate explicit internal catch returns without changing source catch."""
@@ -388,17 +411,186 @@ class PPRCalculator:
         groups at or above the selection threshold retain their original EE/M0.
         Existing eligibility and nonnegative-export checks remain in force.
         """
-        self.validate_ee_floor(use_ee_floor, ee_floor, ee_threshold)
-        if (getattr(self, '_ee_floor_base', None) is not None
-                and self.use_ee_floor == use_ee_floor and self.ee_floor == ee_floor
-                and getattr(self, 'ee_threshold', None) == ee_threshold):
+        return self._configure_floors(
+            (use_ee_floor, ee_floor, ee_threshold),
+            (getattr(self, 'use_ge_floor', False), getattr(self, 'ge_floor', .03)))
+
+    @staticmethod
+    def validate_ge_floor(use_ge_floor: bool, ge_floor: float) -> None:
+        if not isinstance(use_ge_floor, (bool, np.bool_)):
+            raise ValueError('use_ge_floor must be Boolean')
+        if (isinstance(ge_floor, (bool, np.bool_))
+                or not isinstance(ge_floor, (int, float, np.integer, np.floating))
+                or not np.isfinite(ge_floor) or not 0 <= ge_floor <= 1):
+            raise ValueError('ge_floor must be a finite number between 0 and 1')
+
+    def apply_ge_floor(self, use_ge_floor: bool = True, ge_floor: float = .03) -> "PPRCalculator":
+        """Set the GE floor on this completed calculator, retaining its EE configuration."""
+        return self._configure_floors(None, (use_ge_floor, ge_floor))
+
+    def _configure_floors(self, ee: tuple[bool, float, float] | None,
+                          ge: tuple[bool, float]) -> "PPRCalculator":
+        self.validate_ge_floor(*ge)
+        settings = getattr(self, '_initialization_settings', {})
+        current_ee = (getattr(self, 'use_ee_floor', None), getattr(self, 'ee_floor', .1),
+                      getattr(self, 'ee_threshold', settings.get('ee_threshold', .1)))
+        if current_ee[0] is None:
+            current_ee = None
+        if ee is None:
+            ee = current_ee
+        if ee is not None:
+            self.validate_ee_floor(*ee)
+        current_ge = (getattr(self, 'use_ge_floor', False), getattr(self, 'ge_floor', .03))
+        if ee == current_ee and ge == current_ge:
             return self
-        fields = ('_groups_df', 'p', 'q', 'growth', 'M0', 'EE', 'det_export')
-        if getattr(self, '_ee_floor_base', None) is None:
-            self._ee_floor_base = {key: deepcopy(getattr(self, key)) for key in fields}
+        seabirds = self._remove_seabird_routing()
+        self._restore_floor_baseline()
+        self._apply_ge_floor(*ge)
+        if ee is not None:
+            self._apply_ee_floor(*ee)
+        if seabirds:
+            return self.apply_seabird_mortality_routing(seabirds)
+        return self._refresh_floor_balance()
+
+    def apply_seabird_mortality_routing(self, groups) -> "PPRCalculator":
+        """Export the post-floor M0 of the given living groups without rerouting egestion."""
+        groups = tuple(sorted(set(groups)))
+        if not set(groups).issubset(self.get_Regular_seq()):
+            raise ValueError('Seabird routing requires exact regular-group IDs')
+        if groups == getattr(self, 'seabird_groups', ()):
+            return self
+        self._remove_seabird_routing()
+        if groups:
+            self._apply_seabird_routing(groups)
+        return self._refresh_floor_balance()
+
+    def _remove_seabird_routing(self) -> tuple:
+        groups = self.__dict__.pop('seabird_groups', ())
+        self.__dict__.pop('seabird_mortality_export', None)
+        for key, value in self.__dict__.pop('_seabird_routing_base', {}).items():
+            if value is None:
+                self.__dict__.pop(key, None)
+            else:
+                setattr(self, key, value)
+        return groups
+
+    def _apply_seabird_routing(self, groups: tuple) -> None:
+        affected = list(groups)
+        mortality = self.M0.loc[affected]
+        if not np.isfinite(mortality).all() or mortality.lt(0).any():
+            raise ValueError('Seabird M0 must be finite and nonnegative after completion')
+        fields = ('_groups_df', 'p', 'q', 'growth', 'det_export', 'external_mortality_export')
+        self._seabird_routing_base = {name: deepcopy(getattr(self, name, None)) for name in fields}
+        self.seabird_groups = groups
+        self.seabird_mortality_export = self.M0.where(self.M0.index.isin(groups), 0.)
+        existing = getattr(self, 'external_mortality_export', 0.)
+        self.external_mortality_export = self.seabird_mortality_export + existing
+
+        # Remove only the original routed portion from each pool. Maintain any
+        # independently audited detritus inflow, import, or stock residual.
+        fate = getattr(self, '_det_fate', None)
+        detritus = self.get_DET_seq()
+        if fate is not None and set(detritus).issubset(fate.columns):
+            routing = fate.reindex(index=affected, columns=detritus).fillna(0.)
+        elif len(detritus) == 1:
+            routing = pd.DataFrame(1., index=affected, columns=detritus)
+        elif not detritus:
+            routing = pd.DataFrame(index=affected, columns=detritus, dtype=float)
         else:
-            for key, value in self._ee_floor_base.items():
-                setattr(self, key, deepcopy(value))
+            raise ValueError('Seabird routing requires complete multi-pool detritus fate')
+        removed = routing.T.dot(mortality)
+        unrouted = (1. - routing.sum(axis=1)).clip(lower=0.)
+        # Reclassify the already-unrouted M0 under the explicit mortality sink.
+        # Count each unit of M0 once and leave egestion in its original route.
+        self.det_export.loc[affected] -= unrouted * mortality
+        for values in (self.p, self.q, self.growth):
+            values.loc[detritus] -= removed
+        table = self._groups_df
+        table['external_mortality_export'] = self.external_mortality_export
+        table['seabird_mortality_export'] = self.seabird_mortality_export
+        table.loc[affected, 'flow_to_det'] = self.egestion.loc[affected]
+        table.loc[affected, 'det_export'] = self.det_export.loc[affected]
+        for column, values in {'p': self.p, 'q': self.q, 'biomass_accum': self.growth,
+                               'pb': self.p / table['biomass'],
+                               'qb': self.q / table['biomass']}.items():
+            table.loc[detritus, column] = values.loc[detritus]
+        if 'detritus_stock_residual' in table:
+            table.loc[detritus, 'detritus_stock_residual'] -= removed
+
+    def _m0_to_detritus(self) -> pd.Series:
+        groups = getattr(self, 'seabird_groups', ())
+        return self.M0.mask(self.M0.index.isin(groups), 0.) if groups else self.M0
+
+    def _restore_floor_baseline(self) -> None:
+        """Undo EE first and then GE, leaving the completed unfloored state."""
+        ee_base = getattr(self, '_ee_floor_base', None)
+        ge_base = getattr(self, '_ge_floor_base', None)
+        ge_export = getattr(self, 'ge_floor_export', None)
+        if ge_base is None and ge_export is not None and ge_export.ne(0).any():
+            raise ValueError('Cannot reinitialize a GE-floor export without its baseline state')
+        if ee_base is None:
+            sink = getattr(self, 'external_mortality_export', None)
+            if sink is not None and (sink if ge_export is None else sink - ge_export).ne(0).any():
+                raise ValueError('Cannot reinitialize floors after EE export without the pre-EE-floor state')
+        else:
+            if ge_base is not None and 'external_mortality_export' not in ee_base:
+                raise ValueError('Cannot reconfigure both floors without a GE-first baseline')
+            self.__dict__.pop('_ee_floor_base')
+            # Historical EE-only snapshots predate storage of a pre-EE sink.
+            self.__dict__.pop('external_mortality_export', None)
+            for key, value in ee_base.items():
+                if value is not None:
+                    setattr(self, key, value)
+        self._restore_ge_floor_base()
+
+    def _restore_ge_floor_base(self) -> None:
+        baseline = self.__dict__.pop('_ge_floor_base', None) or {}
+        self.__dict__.pop('ge_floor_export', None)
+        for key, value in baseline.items():
+            if value is None:
+                self.__dict__.pop(key, None)
+            else:
+                setattr(self, key, value)
+
+    def _apply_ge_floor(self, use_ge_floor: bool, ge_floor: float) -> None:
+        self.use_ge_floor, self.ge_floor = bool(use_ge_floor), float(ge_floor)
+        self._initialization_settings = {**getattr(self, '_initialization_settings', {}),
+            'use_ge_floor': self.use_ge_floor, 'ge_floor': self.ge_floor}
+        self.ge_floor_export = pd.Series(0., index=self.p.index)
+        if use_ge_floor and ge_floor > 0:
+            groups = self._groups_df
+            biomass = groups['biomass'].reindex(self.p.index)
+            target = ge_floor * self.q
+            affected = (groups['trophic_info'].eq('Regular').reindex(self.p.index)
+                        & np.isfinite(biomass) & biomass.gt(0)
+                        & np.isfinite(self.q) & self.q.gt(0)
+                        & np.isfinite(self.p) & self.p.lt(target)).fillna(False)
+            if affected.any():
+                # Keep the completed pre-floor state for reconfiguration.
+                fields = ('_groups_df', 'p', 'GE', 'EE', 'respiration', 'external_mortality_export')
+                self._ge_floor_base = {name: getattr(self, name, None) for name in fields}
+                self.ge_floor_export = (target - self.p).where(affected, 0.)
+                self.p = self.p.mask(affected, target)
+                self.GE = self.GE.mask(affected, self.p / self.q)
+                self.EE = self.EE.mask(affected, 1 - self.M0 / self.p)
+                self.respiration = self.respiration.mask(affected, self.q - self.egestion - self.p)
+                sink = self._ge_floor_base['external_mortality_export']
+                self.external_mortality_export = (self.ge_floor_export.copy() if sink is None
+                                                  else sink + self.ge_floor_export)
+                self._groups_df = groups.copy()
+                for column, values in {'p': self.p, 'pb': self.p / biomass,
+                        'ge': self.GE, 'ee': self.EE, 'respiration': self.respiration}.items():
+                    self._groups_df[column] = groups[column].mask(affected, values)
+                self._groups_df['external_mortality_export'] = self.external_mortality_export
+        self.ge_floor_info = {'use_ge_floor': self.use_ge_floor, 'ge_floor': self.ge_floor,
+            'affected_groups': [int(seq) for seq in self.ge_floor_export.index
+                                if self.ge_floor_export[seq] > 0],
+            'ge_floor_export_total': float(self.ge_floor_export.sum())}
+
+    def _apply_ee_floor(self, use_ee_floor: bool, ee_floor: float, ee_threshold: float) -> None:
+        fields = ('_groups_df', 'p', 'q', 'growth', 'M0', 'EE', 'det_export',
+                  'external_mortality_export')
+        self._ee_floor_base = {key: deepcopy(getattr(self, key, None)) for key in fields}
         self.use_ee_floor, self.ee_floor = bool(use_ee_floor), float(ee_floor)
         self.ee_threshold = float(ee_threshold)
         self._initialization_settings = {**getattr(self, '_initialization_settings', {}),
@@ -406,15 +598,19 @@ class PPRCalculator:
             'ee_threshold': self.ee_threshold}
         df = self._groups_df
         self.EE_before_floor, self.M0_before_floor = self.EE.copy(), self.M0.copy()
+        pre_ge = getattr(self, '_ge_floor_base', {}).get('_groups_df', df)
         source = getattr(getattr(self, '_model', None), 'groups_data',
-                         getattr(self, '_source_groups_before_completion', df))
+                         getattr(self, '_source_groups_before_completion', pre_ge))
         self.source_EE = getattr(self, 'source_EE', source['ee'].reindex(df.index)).copy()
         self.source_M0 = getattr(self, 'source_M0', source.get('M0', pd.Series(np.nan, index=source.index)).reindex(df.index)).copy()
-        self.external_mortality_export = pd.Series(0., index=self.p.index)
+        ge_sink = getattr(self, 'external_mortality_export', None)
+        self.external_mortality_export = (pd.Series(0., index=self.p.index) if ge_sink is None
+                                          else ge_sink.copy())
         entries = []
         for seq, row in df.iterrows():
             ee, production, mortality = self.EE[seq], self.p[seq], self.M0[seq]
             reason = 'unchanged'
+            ee_export = 0.
             if not use_ee_floor:
                 reason = 'disabled'
             elif row['trophic_info'] not in ('Regular', 'PP'):
@@ -434,10 +630,10 @@ class PPRCalculator:
                 reason = 'nonpositive_production'
             # Completion can recompute EE as 1-M0/P, rounding an unchanged
             # source EE exactly at the cutoff down by one floating-point step.
-            # Exact agreement of source EE and threshold mortality identifies
-            # that boundary without widening the strict comparison tolerance.
+            # Exact threshold mortality identifies that boundary when the
+            # source EE is the cutoff or GE just recalculated EE from M0/P.
             elif ee < ee_threshold and not (
-                    self.source_EE[seq] == ee_threshold
+                    (self.source_EE[seq] == ee_threshold or self.ge_floor_export[seq] > 0)
                     and mortality == production*(1-ee_threshold)):
                 effective_m0 = production*(1-ee_floor)
                 exported = mortality-effective_m0
@@ -446,13 +642,14 @@ class PPRCalculator:
                 else:
                     self.EE.loc[seq] = ee_floor
                     self.M0.loc[seq] = effective_m0
-                    self.external_mortality_export.loc[seq] = exported
+                    ee_export = exported
+                    self.external_mortality_export.loc[seq] += ee_export
                     reason = 'applied'
             entries.append({'group_seq': seq, 'group_name': row['group_name'],
                 'source_EE': self.source_EE[seq], 'source_M0': self.source_M0[seq],
                 'EE_before_floor': ee, 'M0_before_floor': mortality,
                 'EE_effective': self.EE[seq], 'M0_effective': self.M0[seq],
-                'external_mortality_export': self.external_mortality_export[seq],
+                'external_mortality_export': ee_export,
                 'applied': reason == 'applied', 'reason': reason})
         self.ee_floor_ledger = pd.DataFrame(entries).set_index('group_seq')
         applied = self.ee_floor_ledger.index[self.ee_floor_ledger.applied].tolist()
@@ -479,18 +676,22 @@ class PPRCalculator:
         self.ee_floor_info = {'use_ee_floor': bool(use_ee_floor), 'ee_floor': float(ee_floor),
             'ee_threshold': float(ee_threshold),
             'affected_groups': [int(s) for s in applied],
-            'external_mortality_export_total': float(self.external_mortality_export.sum()),
+            'external_mortality_export_total': float(self.ee_floor_ledger.external_mortality_export.sum()),
             'negative_detritus_stock_residuals': {str(s): float(self.growth[s])
                 for s in self.get_DET_seq() if self.growth[s] < 0},
             'assumption': 'Hypothetical non-fishery external mortality sink; not a published parameter correction',
-            'application_stage': 'completed audited initialization',
+            'application_stage': 'after GE floor on completed audited initialization',
             'researcher_approval': 'Original signed review is separate from this calculation assumption'}
+
+    def _refresh_floor_balance(self) -> "PPRCalculator":
         self.is_balanced = self.is_model_balanced()[0]
-        # Construct a coherent copy for ON, OFF, and a configuration change.
+        self.n_balance_runs = getattr(self, 'n_balance_runs', 0)
         self.__dict__.pop('balanced_model', None)
         ledger = getattr(self, 'diet_normalization_balance_ledger', None)
         corrected = isinstance(ledger, pd.DataFrame) and 'applied' in ledger and ledger.applied.any()
-        self.balanced_model = (deepcopy(self)._sort() if self.is_balanced and corrected
+        self.balanced_model = (deepcopy(self)._sort()
+                               if self.is_balanced and (corrected or self.ge_floor_export.ne(0).any()
+                                                        or getattr(self, 'seabird_groups', ()))
                                else self.balance_model(change_production=False))
         return self._sort()
 
@@ -501,13 +702,13 @@ class PPRCalculator:
                 'source_EE':'source_EE', 'source_M0':'source_M0'}.items():
             if hasattr(self, attribute):
                 self._groups_df[column] = getattr(self, attribute)
-        affected = self.ee_floor_ledger.index[self.ee_floor_ledger.applied].tolist()
         if for_balancing:
             for column, value in {'p':self.p,'q':self.q,'biomass_accum':self.growth,
                     'M0':self.M0,'predation':self.predation,
                     'net_migration':self.net_migration+self._groups_df.get('detritus_import',0.)}.items():
                 self._groups_df[column] = value
         else:
+            affected = self.ee_floor_ledger.index[self.ee_floor_ledger.applied].tolist()
             self._groups_df.loc[affected, 'ee'] = self.EE.loc[affected]
             self._groups_df.loc[affected, 'M0'] = self.M0.loc[affected]
             if affected:
@@ -519,7 +720,7 @@ class PPRCalculator:
                     self._groups_df.loc[det, rate] = value.loc[det]/self._groups_df.loc[det,'biomass']
         changed = list(self._groups_df.index) if for_balancing else affected
         if changed:
-            self._groups_df.loc[changed,'flow_to_det'] = (self.M0+self.egestion).loc[changed]
+            self._groups_df.loc[changed,'flow_to_det'] = (self._m0_to_detritus()+self.egestion).loc[changed]
 
     def _with_external_mortality(self, flow: pd.Series) -> pd.Series:
         """Use exact legacy arithmetic when no new export exists (including OFF)."""
@@ -1189,7 +1390,7 @@ class PPRCalculator:
             recomputed production and consumption per group so callers can inspect the flows.
         """
         # production = catch + predation + growth + net_migration + M0
-        production = self._with_external_mortality(self.catch + self.predation + self.growth + self.net_migration + self.M0)
+        production = self._with_external_mortality(self.catch + self.predation + self.growth + self.net_migration + self._m0_to_detritus())
         p_is_balanced = all(np.isclose(production, self.p))
 
         # consumpotion = production + egestion + respiration
@@ -1219,16 +1420,22 @@ class PPRCalculator:
         """
         # TODO: change this function so I can decide which subset of parameters stays constant
         balanced_self = deepcopy(self)
+        balanced_self.n_balance_runs = getattr(self, 'n_balance_runs', 0)
+        seabirds = getattr(balanced_self, 'seabird_groups', ())
         close_enough = False
         while not close_enough:
+            if seabirds:
+                new_export = balanced_self.M0.where(balanced_self.M0.index.isin(seabirds), 0.)
+                balanced_self.external_mortality_export += new_export - balanced_self.seabird_mortality_export
+                balanced_self.seabird_mortality_export = new_export
             balanced_self.growth = (
                 balanced_self.q - (balanced_self.egestion + balanced_self.respiration + 
-                balanced_self._with_external_mortality(balanced_self.catch + balanced_self.net_migration + balanced_self.M0 + balanced_self.predation))
+                balanced_self._with_external_mortality(balanced_self.catch + balanced_self.net_migration + balanced_self._m0_to_detritus() + balanced_self.predation))
             )
             if not change_production:
-                balanced_self.net_migration = balanced_self.p - balanced_self._with_external_mortality(balanced_self.catch + balanced_self.M0 + balanced_self.predation + balanced_self.growth)
+                balanced_self.net_migration = balanced_self.p - balanced_self._with_external_mortality(balanced_self.catch + balanced_self._m0_to_detritus() + balanced_self.predation + balanced_self.growth)
             else:
-                balanced_self.p = balanced_self._with_external_mortality(balanced_self.catch + balanced_self.net_migration + balanced_self.M0 + balanced_self.predation + balanced_self.growth)
+                balanced_self.p = balanced_self._with_external_mortality(balanced_self.catch + balanced_self.net_migration + balanced_self._m0_to_detritus() + balanced_self.predation + balanced_self.growth)
             predation = balanced_self.get_Z(DET_as_PP=True).sum(axis=0)
             M0 = balanced_self.p * (1 - balanced_self.EE)
             close_enough = (
@@ -1239,7 +1446,8 @@ class PPRCalculator:
             balanced_self.M0 = balanced_self.p * (1 - balanced_self.EE)
             balanced_self.n_balance_runs += 1
         
-        if getattr(balanced_self, 'use_ee_floor', False):
+        if (getattr(balanced_self, 'use_ee_floor', False)
+                or getattr(balanced_self, '_ge_floor_base', None) is not None):
             balanced_self._sync_effective_table(for_balancing=True)
         return balanced_self
     
@@ -1258,7 +1466,7 @@ class PPRCalculator:
         if fate is None:
             return sppr * 0.
         fraction = (1. - fate.sum(axis=1).reindex(sppr.index).fillna(1.)).clip(lower=0.)
-        mortality = self.M0.reindex(sppr.index) * sppr
+        mortality = self._m0_to_detritus().reindex(sppr.index) * sppr
         if TE_option == 'TE':
             basal = list(self.get_PP_seq()) + list(self.get_Import_seq())
             mortality = mortality.where(mortality.index.isin(basal), 0.)
@@ -1663,12 +1871,13 @@ class PPRCalculator:
             'ee0_groups': ee0_groups,
             'ee_marginal_groups': ee_marginal_groups,
         }
+        if getattr(self, 'use_ee_floor', False) or getattr(self, '_ge_floor_base', None) is not None:
+            model_input['diagnostic_basis'] = 'effective calculation runtime'
+            model_input['external_mortality_export'] = float(self.external_mortality_export.sum())
         if getattr(self, 'use_ee_floor', False):
             before = self.EE_before_floor.drop(index=basal_seq, errors='ignore')
-            model_input['diagnostic_basis'] = 'effective calculation runtime'
             model_input['before_floor_ee0_groups'] = [int(g) for g in before.index[before == 0]]
             model_input['before_floor_ee_marginal_groups'] = [int(g) for g in before.index[(before > 0) & (before < th['ee_marginal'])]]
-            model_input['external_mortality_export'] = float(self.external_mortality_export.sum())
             negative_stock = {str(g): float(self.growth[g]) for g in DET_seq if self.growth[g] < 0}
             model_input['negative_detritus_stock_residuals'] = negative_stock
             if negative_stock:
@@ -1893,6 +2102,7 @@ class PPRCalculator:
                 'ee_floor': getattr(self, 'ee_floor', None),
                 'ee_threshold': getattr(self, 'ee_threshold', None),
                 'ee_floor_assumption': getattr(self, 'ee_floor_info', None),
+                'ge_floor_assumption': getattr(self, 'ge_floor_info', None),
                 'TE_option': TE_option,
                 'det_open_mode': det_open_mode,
                 'det_theta': sppr_kwargs.get('det_theta', 1.0),
@@ -1967,7 +2177,7 @@ class PPRCalculator:
         Z = self._DC.mul(self._groups_df['q'].fillna(0), axis='index')
         DET_seq = self.get_DET_seq()
         if not DET_as_PP:
-            flow_to_det = (self.M0 + self.egestion).fillna(0)
+            flow_to_det = (self._m0_to_detritus() + self.egestion).fillna(0)
             det_fate = getattr(self, '_det_fate', None)
             # Route each DET row's flow_to_det through det_fate for single- and multi-DET alike
             # (open system); with det_fate rows summing to 1 this reduces to the full flow.
@@ -2056,7 +2266,7 @@ class PPRCalculator:
         if TE_option == 'GE':
             te = (self.p / self.q).fillna(1)
         elif TE_option == 'TE':
-            te = ((self.p / self.q).fillna(1)) * (1 - self.M0 / self.p).fillna(1)
+            te = ((self.p / self.q).fillna(1)) * (1 - self._m0_to_detritus() / self.p).fillna(1)
         elif TE_option == 'With Egestion':
             # te = ((self.p + self.egestion) / self.q).fillna(1)
             te = (self.p / self.q).fillna(1) * (self.q / (self.q - self.egestion)).fillna(1)
@@ -2081,7 +2291,7 @@ class PPRCalculator:
                     raise ValueError(f"Mean TE requires finite, nonnegative consumer {weights} weights.")
                 if mean_weights.sum() <= 0:
                     raise ValueError(f"Mean TE requires positive consumer {weights} weights.")
-                te = ((self.p / self.q).fillna(1)) * (1 - self.M0 / self.p).fillna(1)
+                te = ((self.p / self.q).fillna(1)) * (1 - self._m0_to_detritus() / self.p).fillna(1)
                 active_weights = mean_weights[mean_weights > 0]
                 te = np.average(te.reindex(active_weights.index), weights=active_weights)
             else:
@@ -2180,7 +2390,7 @@ class PPRCalculator:
             'export': self.catch.reindex(ids) + self.net_migration.reindex(ids)
                       + det_export + external,
             'respiration': self.respiration.reindex(ids),
-            'flow_to_detritus': self.M0.reindex(ids) + self.egestion.reindex(ids) - det_export,
+            'flow_to_detritus': self._m0_to_detritus().reindex(ids) + self.egestion.reindex(ids) - det_export,
         }
         # A disconnected feeding component has no identifiable basal origin.
         # It must not silently disappear when other components populate II-IV.
@@ -2242,7 +2452,7 @@ class PPRCalculator:
             DC = Z.div(Z.sum(axis=1), axis=0).fillna(0)
         
         # change DC according to TE_option:
-        flow2det = (self.M0 + self.egestion).sum()
+        flow2det = (self._m0_to_detritus() + self.egestion).sum()
         if TE_option == 'TE':
             DC.loc[DET_seq, Regular_seq] = 0
         elif TE_option == 'GE':
@@ -2251,9 +2461,9 @@ class PPRCalculator:
                 q_det_j = Z.loc[det_j, :].sum() if not DET_as_PP else flow2det / max(len(DET_seq), 1)
                 if det_fate is not None and det_j in det_fate.columns and q_det_j > 0:
                     fracs = det_fate[det_j].reindex(self.M0.index).fillna(0)
-                    DC.loc[det_j, :] = ((self.M0 * fracs) / q_det_j).fillna(0)
+                    DC.loc[det_j, :] = ((self._m0_to_detritus() * fracs) / q_det_j).fillna(0)
                 else:
-                    DC.loc[det_j, :] = ((self.M0) / flow2det).fillna(0)
+                    DC.loc[det_j, :] = (self._m0_to_detritus() / flow2det).fillna(0)
 
         # calculate TL:
         B = np.ones(DC.shape[0])
@@ -2803,7 +3013,7 @@ class PPRCalculator:
         det_seqs = self.get_DET_seq()
         if det_seqs:
             for i in PP_seq:
-                SPPR.loc[det_seqs, i] = self.M0.loc[PP_seq][i] / (self.M0 + self.egestion).sum()
+                SPPR.loc[det_seqs, i] = self.M0.loc[PP_seq][i] / (self._m0_to_detritus() + self.egestion).sum()
 
         return SPPR, A, L
 
@@ -2856,7 +3066,7 @@ class PPRCalculator:
                 fracs = pd.Series(0.0, index=self.M0.index)
             else:
                 fracs = pd.Series(1.0, index=self.M0.index)
-            mortality = self.M0
+            mortality = self._m0_to_detritus()
             if TE_option == 'TE':
                 basal = self.get_PP_seq() + self.get_Import_seq()
                 mortality = mortality.where(mortality.index.isin(basal), 0.)
@@ -3114,11 +3324,11 @@ class PPRCalculator:
             raise ValueError("det_collapse_mode must be 'never', 'auto', or 'always'")
 
         det_fate = getattr(self, '_det_fate', None)
-        flow_to_det = (self.M0 + self.egestion).fillna(0)
+        flow_to_det = (self._m0_to_detritus() + self.egestion).fillna(0)
 
         if use_collapse:
             SPPR, scalar, a_p, b_p = self._collapse_det_scaling(
-                SPPR, DET_seq, non_DET_sppr, self.M0, self.egestion, self.q,
+                SPPR, DET_seq, non_DET_sppr, self._m0_to_detritus(), self.egestion, self.q,
                 flow_to_det, DC, TE_option, det_fate=det_fate,
                 theta=theta, ext=ext, det_open_mode=det_open_mode,
                 discard_returns=self._discard_return_matrix(), basal_seq=self.get_PP_seq()+self.get_Import_seq())
@@ -3206,7 +3416,8 @@ class PPRCalculator:
 
         if TE_option == 'TE' and self._has_discard_returns():
             basal = self.get_PP_seq() + self.get_DET_seq() + self.get_Import_seq()
-            deadends = [seq for seq in GE.index[(GE == 0).all(axis=1)] if seq not in basal]
+            deadends = [seq for seq in GE.index[(GE == 0).all(axis=1)] if seq not in basal
+                        and seq not in getattr(self, 'seabird_groups', ())]
             if deadends:
                 if fix_EE_0_cases:
                     raise NotImplementedError('TE dead-end re-credit with discard returns is not supported')
@@ -3257,7 +3468,7 @@ class PPRCalculator:
         # find sppr_det if it is in the output:
         DET_seq = self.get_DET_seq()
         det_fate = getattr(self, '_det_fate', None)
-        flow_to_det = (self.M0 + self.egestion).fillna(0)
+        flow_to_det = (self._m0_to_detritus() + self.egestion).fillna(0)
         non_DET_sppr = SPPR.drop(columns=DET_seq).sum(axis=1)
 
         # Unified detritus resolution for single- and multi-DET models.
@@ -3276,7 +3487,8 @@ class PPRCalculator:
             # from the actual TE matrix in use (so a Monte-Carlo TE sample is handled too).
             deadend_mask = (GE == 0).all(axis=1)
             deadend_seq = [g for g in deadend_mask.index[deadend_mask]
-                           if g not in PP_Import_seq and g not in list(DET_seq)]
+                           if g not in PP_Import_seq and g not in list(DET_seq)
+                           and g not in getattr(self, 'seabird_groups', ())]
             if deadend_seq:
                 names = ", ".join(f"{g} ({self.seq2name.get(g, '?')})" for g in deadend_seq)
                 if fix_EE_0_cases and len(DET_seq) == 1:
@@ -3416,7 +3628,7 @@ class PPRCalculator:
         # get DC and TE matrix:
         DC = self.get_DC(DET_as_PP=False, normalize=False)
         GE = self.get_TE(TE_option=TE_option, DET_values=DET_TE_vals, as_matrix=True)
-        flow2det = (self.M0 + self.egestion).sum()
+        flow2det = (self._m0_to_detritus() + self.egestion).sum()
         if TE_option == 'TE':
             # Factor-0 TE semantics (see MULTIDET_TE_DISCREPANCY.md): detritus pools are basal
             # sources, exactly as SPPR_new treats them (DET_as_PP=True). Zero the WHOLE detritus
@@ -3433,11 +3645,11 @@ class PPRCalculator:
                 q_j = self.q[det_j] if self.q[det_j] > 0 else flow2det / max(len(DET_seq), 1)
                 if det_fate_mat is not None and det_j in det_fate_mat.columns and q_j > 0:
                     fracs = det_fate_mat[det_j].reindex(self.M0.index).fillna(0)
-                    DC.loc[det_j, :] = ((self.M0 * fracs) / q_j).fillna(0)
+                    DC.loc[det_j, :] = ((self._m0_to_detritus() * fracs) / q_j).fillna(0)
                 else:
-                    DC.loc[det_j, :] = ((self.M0) / flow2det).fillna(0)
+                    DC.loc[det_j, :] = (self._m0_to_detritus() / flow2det).fillna(0)
         elif TE_option == 'With Egestion':
-            m = (self.M0 / flow2det).fillna(0)
+            m = (self._m0_to_detritus() / flow2det).fillna(0)
             e = (self.egestion / flow2det).fillna(0)
             for det_j in DET_seq:
                 DC.loc[det_j, :] = 0
@@ -3507,14 +3719,15 @@ class PPRCalculator:
             # secondary pool with no direct PP/Import inflow gets factor 0. Single-DET EE=0
             # dead-ends get the same re-credit SPPR_new applies, gated by fix_EE_0_cases.
             DC_pp = self.get_DC(DET_as_PP=True, normalize=False)
-            flow_to_det = (self.M0 + self.egestion).fillna(0)
+            flow_to_det = (self._m0_to_detritus() + self.egestion).fillna(0)
             det_fate = getattr(self, '_det_fate', None)
             PP_Import_seq = list(PP_seq + Import_seq)
             theta = self._resolve_det_param(det_theta, DET_seq, 1.0)
             non_DET_sppr = sppr_mat.drop(columns=list(DET_seq), errors='ignore').sum(axis=1)
             deadend_mask = (GE == 0).all(axis=1)
             deadend_seq = [g for g in deadend_mask.index[deadend_mask]
-                           if g not in PP_Import_seq and g not in list(DET_seq)]
+                           if g not in PP_Import_seq and g not in list(DET_seq)
+                           and g not in getattr(self, 'seabird_groups', ())]
             apply_fix = fix_EE_0_cases and bool(deadend_seq) and len(DET_seq) == 1
             for i, det_l in enumerate(DET_seq):
                 q_l = self.q[det_l] if self.q[det_l] > 0 else flow_to_det.sum()
@@ -3601,7 +3814,7 @@ class PPRCalculator:
         # get DC and TE matrix:
         DC = self.get_DC(DET_as_PP=False, normalize=False)
         GE = self.get_TE(TE_option=TE_option, DET_values=DET_TE_vals, as_matrix=True)
-        flow2det = (self.M0 + self.egestion).sum()
+        flow2det = (self._m0_to_detritus() + self.egestion).sum()
         if TE_option == 'TE':
             DC.loc[DET_seq, Regular_seq] = 0
         elif TE_option == 'GE':
@@ -3610,11 +3823,11 @@ class PPRCalculator:
                 q_j = self.q[det_j] if self.q[det_j] > 0 else flow2det / max(len(DET_seq), 1)
                 if det_fate_mat is not None and det_j in det_fate_mat.columns and q_j > 0:
                     fracs = det_fate_mat[det_j].reindex(self.M0.index).fillna(0)
-                    DC.loc[det_j, :] = ((self.M0 * fracs) / q_j).fillna(0)
+                    DC.loc[det_j, :] = ((self._m0_to_detritus() * fracs) / q_j).fillna(0)
                 else:
-                    DC.loc[det_j, :] = ((self.M0) / flow2det).fillna(0)
+                    DC.loc[det_j, :] = (self._m0_to_detritus() / flow2det).fillna(0)
         elif TE_option == 'With Egestion':
-            m = (self.M0 / flow2det).fillna(0)
+            m = (self._m0_to_detritus() / flow2det).fillna(0)
             e = (self.egestion / flow2det).fillna(0)
             for det_j in DET_seq:
                 DC.loc[det_j, :] = 0

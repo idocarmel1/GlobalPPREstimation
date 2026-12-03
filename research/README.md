@@ -16,6 +16,7 @@ The current validated comparison cohort contains seven model-region pairs follow
 | agents | [diet_reextraction_20261002](agents/diet_reextraction_20261002) |
 | agents | [diet_source_audit_20261002](agents/diet_source_audit_20261002) |
 | agents | [ewe_key_run_inventory_20261014](agents/ewe_key_run_inventory_20261014/README.md) |
+| agents | [fishing_pressure_regional_drivers_20261115](agents/fishing_pressure_regional_drivers_20261115/README.md) — frozen figure reproduction, signed group/taxon contributions and retained diet-pathway explanation for North Sea, California Current and Indonesian Sea |
 | agents | [npp_extraction_2026_09](agents/npp_extraction_2026_09/README.md) |
 | agents | [regional_baseline_2026_09](agents/regional_baseline_2026_09/README.md) |
 | agents | [regional_ge_integration_20260928](agents/regional_ge_integration_20260928) |
@@ -35,5 +36,11 @@ The current validated comparison cohort contains seven model-region pairs follow
 | human | [sppr_trophic_level_20261018_validated7](human/sppr_trophic_level_20261018_validated7/README.md) |
 | human | [te_mean_comparison_2026_09_11](human/te_mean_comparison_2026_09_11) |
 | human | [aggregated_transfer_efficiency_20261018](human/aggregated_transfer_efficiency_20261018/README.md) |
+| human | [Fishing pressure and catch rates, 21 November 2026](human/pressure_cpue_shortlist_20261121/README.md) — common-catch PPR/NPP, fleet-specific CPUE and stock biomass windows for the North Sea, California Current and Patagonian Shelf |
+| human | [global_ppr_method_design_20261115](human/global_ppr_method_design_20261115/README.md) — theoretical discussion drafts; no model runs |
+| human | [method3_flow_aggregation_20261115](human/method3_flow_aggregation_20261115/README.md) — flow-preserving TE aggregation; native-catch ratios, failed partitions, source/configuration audit and parent-held-out checks |
+| human | [ge_floor_sensitivity_20261119](human/ge_floor_sensitivity_20261119/README.md) — GE and TE regional PPR at 50 growth-efficiency floors and the baseline for 15 researcher-validated Ecopath food webs |
+| human | [ge_ee_default_comparison_20261119](human/ge_ee_default_comparison_20261119/README.md) — GE-first and EE-second defaults versus the retained baselines, with all groups and with the HTML inclusion mask |
+| human | [method1_taxon_transport_20261115](human/method1_taxon_transport_20261115/README.md) — TE/GE anchored transport; all 16 registered pairs audited, explicit numerical gaps and 1950–2019 results |
 
 The split was adopted on 8 October 2026. `size_allocation_20260929` is supporting mapping/integration evidence under `agents/`. A later ownership change should move the whole package, update this index and record the relocation; it must not duplicate the study.

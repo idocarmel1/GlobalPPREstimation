@@ -6,6 +6,8 @@ import hashlib
 
 REPAIR = 'ewe_slow_numeric_fast_v1'
 ACCEPTED_METHOD_HASH = '25bc7b30b7e0f1720e8c60e588807c05de66cf5b50856ffa8a9ec26f2651bb7d'
+# The current body adds the source-backed discard-return applicability guard.
+DISCARD_GUARDED_METHOD_HASH = '3293eac99db0676188733835d93c5f87ca907bbe76827619b8c69e06f059d041'
 
 
 def digest(raw):
@@ -21,12 +23,14 @@ def method_node(source):
 
 
 def method_hash(source):
-    return digest(ast.dump(method_node(source), include_attributes=False).encode())
+    from .method_coverage import _portable_ast_dump
+    return digest(_portable_ast_dump(method_node(source)).encode())
 
 
 def repair_ewe_source(source, *, force_fast=True):
     """Return derived full source and its bounded numerical/output contract."""
-    if method_hash(source) != ACCEPTED_METHOD_HASH:
+    base_hash = method_hash(source)
+    if base_hash not in (ACCEPTED_METHOD_HASH, DISCARD_GUARDED_METHOD_HASH):
         raise ValueError('Unauthenticated EwE scientific method body hash')
     node = method_node(source)
     before = ast.get_source_segment(source, node)
@@ -69,7 +73,7 @@ def repair_ewe_source(source, *, force_fast=True):
     if original_helpers != derived_helpers:
         raise ValueError('Derivative unexpectedly changed reference/enumeration helpers')
     certificate = {'repair': REPAIR, 'base_source_sha256': digest(source.encode('utf-8')),
-        'derived_source_sha256': digest(derived.encode('utf-8')), 'base_method_ast_sha256': ACCEPTED_METHOD_HASH,
+        'derived_source_sha256': digest(derived.encode('utf-8')), 'base_method_ast_sha256': base_hash,
         'derived_method_ast_sha256': method_hash(derived), 'force_fast_for_original_call': force_fast,
         'numerical_contract': ['A = (DC / TE).fillna(0), including original zero/nonfinite semantics',
             'terminal self contribution is exactly 1 before unchanged EE multiplication',

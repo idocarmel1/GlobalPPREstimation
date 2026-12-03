@@ -1,0 +1,19 @@
+{
+  "title": "4. Reconstruct the variation hidden inside each group",
+  "subtitle": "Try plausible TE distributions while preserving what the validated model already tells us.",
+  "body_html": "<h2>Idea</h2>\n<p>Replace each Ecopath group's single TE with a distribution across taxa, sizes or life stages. Each has one TE across its diet; predator–prey efficiency data are unnecessary. These differences exist together within a candidate model, unlike Monte Carlo runs that draw one TE for each unchanged group.</p>\n<p>The aim is to estimate <span data-tex=\"U\"></span> for the same catches. Biological differences within a group are separate from our uncertainty about those differences.</p>\n\n<h2>Main equation</h2>\n<div class=\"equation\" data-tex=\"\\frac{\\sum(\\text{food intake}\\times\\mathrm{TE})}{\\sum\\text{food intake}}=\\text{group TE}\"></div>\n<p>Weight each taxon or stage by its food intake. The proposed distribution must preserve the original group's mean TE, total output and observed flows.</p>\n\n<h2>How we would use it</h2>\n<p>Use researcher-validated parents whose calculations pass the required checks. Keep group diets and calculation settings fixed first. Then compare stated assumptions about how TE relates to diet and catch composition. Group TE distributions alone do not tell us those relationships.</p>\n<p>Check candidate versions against <span data-tex=\"G\"></span>, <span data-tex=\"T\"></span> and <span data-tex=\"N\"></span>. The ratio <span data-tex=\"T/G\"></span> supplies one comparison using the 10% chain formula; it does not reveal the TE distribution. Do not count the totals and their ratios as separate evidence.</p>\n<p>Hide detail in validated fine models and test whether the reconstruction recovers their results. Investigate <span data-tex=\"U/N&lt;T/G\"></span>, without requiring it. No models are run in this design step.</p>\n\n<h2>Strength and limit</h2>\n<p>The correction has a biological explanation. But many distributions and relationships can fit the same grouped model. Report how results change across those choices, rather than present one assumed distribution as known.</p><section><h2>Its own result</h2><p>Specify this method’s TE distributions and diet/catch assumptions directly from its own evidence and stated constraints. Solve its own candidate fine webs and report a separately labeled distribution or scenario range of PPR. Do not select candidates to reproduce another method’s result. The ensemble is not a confidence interval unless its probability model supports that interpretation.</p><p>State this method’s catch coverage and global extrapolation separately. Compare its completed result with the other methods only afterward; no other method’s output is a required input.</p></section>",
+  "sources": [
+    {
+      "label": "Current TE calculation and source accounting",
+      "href": "../../../../tools/scientific_code/PPREstimation/PPRCalculator.py"
+    },
+    {
+      "label": "Model loading and calculation assumptions",
+      "href": "../../../../explainers/model_loading.md"
+    },
+    {
+      "label": "van Oevelen et al.: constrained food-web reconstructions",
+      "href": "https://link.springer.com/article/10.1007/s10021-009-9297-6"
+    }
+  ]
+}

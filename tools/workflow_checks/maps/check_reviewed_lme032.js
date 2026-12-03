@@ -15,7 +15,7 @@ assert.deepEqual(model.researcher_review,sm.researcher_review);
 const review=model.researcher_review;
 assert.equal(review.status,'Validated by researcher');
 assert.equal(review.researcher_name,'Ido Carmel');assert.equal(review.review_date,'2026-10-01');
-const root=require('node:path').resolve(__dirname,'../..');
+const root=require('node:path').resolve(__dirname,'../../..');
 assert.equal(review.report_sha256,require('node:crypto').createHash('sha256')
   .update(fs.readFileSync(require('node:path').join(root,review.report_path))).digest('hex'));
 assert.deepEqual(model.display_ppr_excluded_group_ids,['Marine Mammals']);
@@ -30,8 +30,8 @@ const start=map.indexOf('/* Shared annual denominator lookup.'),ctx={};vm.create
 vm.runInContext(map.slice(start,map.indexOf('/* Rank the full chosen geography;',start)),ctx);
 const metrics=vm.runInContext('PPRMetrics',ctx),groups=vm.runInContext('PPRGroups',ctx);
 const selection=groups.selection(model);
-assert.equal(selection.count,model.group_data.groups.length-1);
-assert(!selection.ids.includes('Marine Mammals'));
+assert.equal(selection.count,model.group_data.groups.length);
+assert(selection.ids.includes('Marine Mammals'));
 const raw=structuredClone(model);delete raw.display_ppr_excluded_group_ids;delete raw.researcher_review;
 const rawUnit={...unit,models:unit.models.map((m,i)=>i===mi?raw:m)};
 const close=(a,b,key)=>{
@@ -42,10 +42,10 @@ let cases=0;
 for(const [scope,data] of Object.entries(model.scopes))for(const method of data.methods)for(const basis of ['landings','catch','discards']){
   const state={unit_id:'LME_032',mode:'ppr',scope,method,year:2019,catch_basis:basis,unidentified:'method',simple_unit:catalog.network.simple_units.LME_032};
   const a=metrics.evaluate(unit,mi,state),b=metrics.evaluate(rawUnit,mi,state);
-  for(const key of ['catch','total_catch','coverage','total_catch_all','total_discards','unidentified_catch'])close(a[key],b[key],key);
+  for(const key of ['value','catch','total_catch','coverage','total_catch_all','total_discards','unidentified_catch'])close(a[key],b[key],key);
   cases++;
 }
 assert(cases>0);
 for(const mode of ['b','rho_living'])assert.deepEqual(metrics.evaluate(unit,mi,{mode,te:'GE'}),metrics.evaluate(rawUnit,mi,{mode,te:'GE'}));
-console.log(`LME032 pages passed: exact reviewed source text/identity, correct appendix, one mandatory mammal exclusion, ${cases} unchanged catch/coverage cases and unchanged diagnostics.`);
+console.log(`LME032 pages passed: exact reviewed source text/identity, correct appendix, mammal inclusion by default, ${cases} restored all-group cases and unchanged diagnostics.`);
 

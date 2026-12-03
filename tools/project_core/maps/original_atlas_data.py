@@ -176,8 +176,10 @@ def calculation_provenance(book):
     flags=json.loads(raw) if isinstance(raw,str) and raw else (raw or {})
     if not isinstance(flags,dict):raise ValueError('Effective loader flags must be an object')
     constructor=(flags.get('constructor') or {}) if 'constructor' in flags else flags
+    runtime_policy=flags.get('runtime_policy') or {}
+    effective={**constructor, **runtime_policy}
     summary={row.get('field'):row.get('value') for row in records(book,'Diagnostics','EE floor')}
-    enabled=constructor.get('use_ee_floor',settings.get('use_ee_floor',summary.get('use_ee_floor')))
+    enabled=effective.get('use_ee_floor',settings.get('use_ee_floor',summary.get('use_ee_floor')))
     if settings.get('det_collapse_mode') is None and enabled is None:return None
     provenance={key:settings.get(key) for key in
         ['model_path','det_collapse_mode','sppr_configuration','sppr_constructor',
@@ -186,13 +188,16 @@ def calculation_provenance(book):
     if raw:provenance['effective_loader_flags']=copy.deepcopy(flags)
     if enabled is not None:
         if not isinstance(enabled,bool):raise ValueError('Recorded use_ee_floor must be Boolean')
-        threshold=constructor.get('ee_floor',settings.get('ee_floor',summary.get('ee_floor')))
+        threshold=effective.get('ee_floor',settings.get('ee_floor',summary.get('ee_floor')))
         provenance.update(use_ee_floor=enabled,ee_floor=_parameter_number(threshold))
         for key in ['assumption','affected_group_count','external_mortality_export_total','provenance']:
             if key in summary:provenance[key]=summary[key]
         for key in ['calculation_engine_upgrade','calculation_engine_sha256','calculation_engine_source']:
             if key in flags:provenance[key]=copy.deepcopy(flags[key])
             elif key in settings:provenance[key]=settings[key]
+    if runtime_policy:
+        provenance.update({key: copy.deepcopy(runtime_policy[key]) for key in
+                           ('use_ge_floor', 'ge_floor', 'ee_threshold', 'seabirds')})
     return provenance
 
 

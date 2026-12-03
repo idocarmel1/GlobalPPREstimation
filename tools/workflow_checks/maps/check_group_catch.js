@@ -27,6 +27,18 @@ for(const filename of process.argv.slice(2)){
   assert.equal(groups.evaluate(unit,model,state,['Fish']).total_discards,.75);
   assert.equal(groups.evaluate(unit,model,state,['Fish','Bird','Missing']).total_catch,7,'Explicit override still admits every original share');
   assert.equal(groups.evaluate(unit,model,state,[]).total_catch,0);
+  const mammalUnit=structuredClone(unit),mammalModel=mammalUnit.models[0];
+  Object.assign(mammalModel.group_data.groups[1],{id:'Mesopelagic dolphins',name:'Mesopelagic dolphins'});
+  Object.assign(mammalModel.group_data.groups[2],{id:'Dolphins and seabirds',name:'Dolphins and seabirds'});
+  mammalModel.display_ppr_excluded_group_ids=['Mesopelagic dolphins','Dolphins and seabirds'];
+  mammalModel.researcher_review={excluded_group_ids:mammalModel.display_ppr_excluded_group_ids.slice()};
+  const signed=JSON.stringify(mammalModel),withMammals=groups.evaluate(mammalUnit,mammalModel,state);
+  assert.deepEqual(Array.from(withMammals.group_selection.ids),['Fish','Mesopelagic dolphins'],'Restore the exact mammal group and leave the mixed group excluded');
+  assert.equal(withMammals.total_catch,6,'Mammal allocations contribute to total catch');
+  assert.equal(withMammals.catch,6,'Mammal allocations contribute to covered catch');
+  assert.equal(withMammals.value,33,'Mammal allocations contribute to PPR without reweighting');
+  assert.equal(groups.evaluate(mammalUnit,mammalModel,state,['Fish']).value,3,'An explicit manual selection can still omit mammals');
+  assert.equal(JSON.stringify(mammalModel),signed,'Calculation preserves signed exclusions and input allocations');
   const native=groups.rows(unit,model,{...state,catch_source:'model'});
   assert.deepEqual(Array.from(native,r=>r.ppr),[2,0,null],'Saved model catch uses group SPPR /9 and preserves missingness');
   const carbonModel=structuredClone(model);carbonModel.model_catch_units='t C/km²/year';carbonModel.model_catch_carbon_factor=1;

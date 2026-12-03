@@ -9,7 +9,8 @@ from unittest.mock import patch
 ROOT=next(p for p in Path(__file__).resolve().parents if (p/'Project.xlsx').exists())
 sys.path.insert(0,str(ROOT))
 from tools.project_core.maps import build_html as build
-from tools.project_core.registry.publication import publication_transaction,publication_write
+from tools.project_core.registry.publication import guarded_replace, publication_transaction,publication_write
+from tools.project_core.workbooks.workbooks import sha
 
 def denied(code=5):
     error=PermissionError('transient Windows sharing/access failure');error.winerror=code;return error
@@ -65,5 +66,25 @@ class AtomicRetryTests(unittest.TestCase):
             with self.assertRaises(PermissionError):build.atomic_bytes(self.path,b'new')
         self.assertEqual(replace.call_count,1);sleep.assert_not_called()
         self.assertEqual(self.path.read_bytes(),b'original');self.assertEqual(list(self.pages.iterdir()),[self.path])
+
+    def test_guarded_replace_waits_for_a_windows_sharing_lock(self):
+        staged = self.root / 'staged.xlsx'
+        staged.write_bytes(b'new workbook')
+        original = sha(self.path)
+        attempts = []
+
+        def replace(source, target):
+            attempts.append(1)
+            if len(attempts) < 4:
+                raise denied(5)
+            return self.replace(source, target)
+
+        access = {'delete_access': False, 'native_error': 32, 'own_open_handles': None}
+        with patch('os.replace', side_effect=replace), patch('time.sleep') as wait, patch(
+                'tools.project_core.registry.publication._replacement_access', return_value=access):
+            guarded_replace(staged, self.path, expected_sha256=original)
+
+        self.assertEqual(self.path.read_bytes(), b'new workbook')
+        self.assertEqual([call.args[0] for call in wait.call_args_list], [.2, .4, .8])
 
 if __name__=='__main__':unittest.main()

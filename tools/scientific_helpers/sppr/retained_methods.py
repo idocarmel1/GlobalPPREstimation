@@ -188,6 +188,12 @@ def adopt_saved_methods(model_dir, manifest, context, book, evidence_dir, expect
     if requested_floor and any(_scientific_options(historical_flags).get(key) != value
                                for key, value in requested_floor.items()):
         raise ValueError('Saved EE-floor calculation identity is different or unknown; explicit scientific refresh required')
+    if requested_options.get(('constructor', 'use_ge_floor')) is True:
+        historical_options = _scientific_options(historical_flags)
+        if (historical_options.get(('constructor', 'use_ge_floor')) is not True
+                or historical_options.get(('constructor', 'ge_floor'), .03)
+                != requested_options.get(('constructor', 'ge_floor'), .03)):
+            raise ValueError('Saved GE-floor calculation identity is different or unknown; explicit scientific refresh required')
     for recorded in (historical_flags, overview.get('effective_loader_flags'), overview.get('sppr_configuration')):
         original_options = _scientific_options(recorded)
         changed = [path for path in original_options.keys() & requested_options.keys()
@@ -365,7 +371,10 @@ def _reuse_audited_export(model,manifest,context,book,evidence_dir,expected):
             if constructor.get('use_ee_floor') is True and (
                     recorded_constructor.get('use_ee_floor') is not True or
                     recorded_constructor.get('ee_floor') != constructor.get('ee_floor')):continue
-            if {**_defaults(calculator.from_modeldata),**recorded_constructor}!=constructor:continue
+            recorded_defaults = _defaults(calculator.from_modeldata)
+            if 'use_ge_floor' in recorded_defaults:
+                recorded_defaults['use_ge_floor'] = False
+            if {**recorded_defaults, **recorded_constructor} != constructor:continue
             if record.get('mc_samples')!=flags.get('mc',{}).get('n_samples',exporter.DEFAULT_MC_SAMPLES):continue
             if not record.get('monte_carlo_worker_seed'):continue
             matched=(path,record);break

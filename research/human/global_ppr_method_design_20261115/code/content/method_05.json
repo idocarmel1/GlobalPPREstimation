@@ -1,0 +1,19 @@
+{
+  "title": "5. Account for which taxa are caught",
+  "subtitle": "Compare the taxa represented in the catch with those represented in the group's production.",
+  "body_html": "<h2>Idea</h2>\n<p>Taxa in one group can have different SPPR. Fishing may select the costly taxa more often, or the cheaper ones. The group's average can therefore misrepresent its catch. Relationships between TE and diet can change the result further.</p>\n<p>Use group TE distributions, with diets fixed first. No predator–prey efficiency measurements are needed.</p>\n\n<h2>Main equation</h2>\n<div class=\"equation\" data-tex=\"\\frac{\\mathrm{PPR}_{\\text{resolved}}}{\\mathrm{PPR}_{\\text{grouped}}}=\\frac{\\text{catch-weighted mean SPPR}}{\\text{output-weighted mean SPPR}}\"></div>\n<p>The first mean weights each taxon's SPPR by its share of the catch. The second uses its share of production left after deaths other than predation.</p>\n<p>This equality requires the same catch, merging that preserves flows, fixed upstream food costs, no consumers feeding on the group, and no feedback through recycling. Equal catch and output shares give no correction.</p>\n\n<h2>How we would use it</h2>\n<p>Use researcher-validated parents whose calculations pass the required checks, with the same calculation settings. Compare observed or assumed catch shares with output shares. Where recycling or other feedback changes upstream costs, evaluate those effects separately.</p>\n<p>Check the explanation against <span data-tex=\"G\"></span>, <span data-tex=\"T\"></span> and <span data-tex=\"N\"></span>. The ratio <span data-tex=\"T/G\"></span> is one comparison using the 10% chain formula, not a TE distribution. Full TL records can support further comparisons.</p>\n<p>Estimate the whole change from <span data-tex=\"N\"></span> once; multiplying by <span data-tex=\"T/G\"></span> again could count part twice. Test <span data-tex=\"U/N&lt;T/G\"></span> rather than assume it. Swapping catch shares in validated reference models would test the selection effect. No runs are included here.</p>\n\n<h2>Strength and limit</h2>\n<p>The question is direct: which taxa are caught, and what do they cost? Group TE distributions alone cannot answer it. Show results under different catch and diet assumptions.</p><section><h2>Its own result</h2><p>Specify catch shares, effective-output shares and taxon cost assumptions within this analysis. Calculate its own correction from their weighted means, without borrowing a fitted slope, alpha or reconstructed web from another method. The displayed local identity is exact only under its stated conditions. Any extension to the full network needs its own derivation; if those conditions cannot be justified, report partial coverage or conditional scenarios rather than an unsupported global point estimate.</p><p>State this method’s catch coverage and global extrapolation separately. Compare its completed result with the other methods only afterward; no other method’s output is a required input.</p></section>",
+  "sources": [
+    {
+      "label": "SPPR meaning and food-web accounting",
+      "href": "../../../../explainers/sppr_methods.md"
+    },
+    {
+      "label": "Actual TE calculation and diagnostics",
+      "href": "../../../../tools/scientific_code/PPREstimation/PPRCalculator.py"
+    },
+    {
+      "label": "Current settings and source scopes",
+      "href": "../../../../explainers/sppr_parameters.md"
+    }
+  ]
+}

@@ -791,7 +791,7 @@ def _recover_execution_configuration(model_dir, book, manifest, supplied):
 
 
 def _complete_model(root, metadata, expected, *, progress, compute, ee_floor=None,
-                    retry_unavailable=False, execution_flags=None):
+                    retry_unavailable=False, execution_flags=None, scoped_registration=False):
     from tools.project_core.registry.discovery import region_directory, resolve_model
     from tools.project_core.workbooks.workbooks import read_book, overview, sha, input_hash, update_book
     from tools.project_core.calculations.snapshots import dependencies
@@ -826,7 +826,9 @@ def _complete_model(root, metadata, expected, *, progress, compute, ee_floor=Non
     if ee_floor and flags is not None:
         from tools.project_core.calculations.ee_floor_migration import target_flags
         from tools.scientific_helpers.sppr.method_coverage import ENGINE
-        requested_change = target_flags(flags,ee_floor['use_ee_floor'],ee_floor['ee_floor'],sha(ENGINE/'PPRCalculator.py')) != flags
+        requested_change = target_flags(flags,ee_floor['use_ee_floor'],ee_floor['ee_floor'],
+                                        sha(ENGINE/'PPRCalculator.py'),
+                                        runtime_policy=ee_floor.get('runtime_policy')) != flags
     if ee_floor and (retry_unavailable or execution_flags is not None):
         raise ValueError('Unavailable-method retries and execution extensions cannot accompany an EE-floor migration')
     if (is_current and manifest.get('method_coverage') and flags is not None and not requested_change
@@ -836,7 +838,30 @@ def _complete_model(root, metadata, expected, *, progress, compute, ee_floor=Non
             progress(f"{metadata['unit_id']}/{model_dir.name}: reusing complete fresh {len(expected)}-method package")
             return False, {'unit_id': metadata['unit_id'], 'model_id': model_dir.name,
                            'reused': True, 'methods': manifest['method_coverage']['methods']}
-    consumed_hashes = {path:sha(path), model:sha(model), root/'Project.xlsx':sha(root/'Project.xlsx')}
+    project_path = root / 'Project.xlsx'
+    project_hash = None if scoped_registration else sha(project_path)
+    consumed_hashes = {path: sha(path), model: sha(model)}
+    if not scoped_registration:
+        consumed_hashes[project_path] = project_hash
+
+    def check_registration():
+        nonlocal project_hash
+        if not scoped_registration:
+            return
+        current_hash = sha(project_path)
+        if current_hash == project_hash:
+            return
+        # Model-local adoption consumes this registration only. Another
+        # coordinator can register different applications while we write.
+        from tools.project_core.validation.researcher_review import FIELDS
+        identity = (metadata['unit_id'], metadata['model_id'])
+        matches = [row for row in _metadata(root) if (row['unit_id'], row['model_id']) == identity]
+        keys = [*FIELDS, 'model_path']
+        current = matches[0] if len(matches) == 1 else {}
+        if (len(matches) > 1 or any(current.get(key) != metadata.get(key) for key in keys)
+                or sha(project_path) != current_hash):
+            raise ValueError('The model registration changed during model-local adoption')
+        project_hash = current_hash
     book = read_book(path)
     if sha(path)!=consumed_hashes[path]:
         raise ValueError('Calculation workbook changed while loading method inputs')
@@ -927,6 +952,7 @@ def _complete_model(root, metadata, expected, *, progress, compute, ee_floor=Non
     written = set()
     before.update({p:value for p,value in owned.items() if value is not None})
     def check_inputs():
+        check_registration()
         for consumed,fingerprint in before.items():
             expected_hash=owned.get(consumed,fingerprint)
             if (sha(consumed) if consumed.is_file() else None)!=expected_hash:
@@ -961,10 +987,16 @@ def _complete_model(root, metadata, expected, *, progress, compute, ee_floor=Non
                                         original_context=original_context,model_dir=model_dir,
                                         reviewed_model_sha256=metadata.get('reviewed_model_sha256'))
                 record={key:migration[key] for key in ('before_runtime','after_runtime','old_warnings','new_warnings')}
+                if migration.get('runtime_verification') is not None:
+                    record['runtime_verification'] = migration['runtime_verification']
                 from tools.scientific_helpers.sppr.method_coverage import encode_lossless
                 record.update(info=encode_lossless(migration['info']),ledger=encode_lossless(migration['ledger']),
                               baseline=baseline,original_flags=copy.deepcopy(coverage.get('context',{}).get('flags',manifest.get('effective_flags'))),requested_flags=flags)
-                runtime=_write_gzip(floor_staging/'runtime.json.gz',record);runtime['path']='ee_floor/'+runtime['path']
+                # A policy rerun can restore the existing runtime.json.gz as
+                # its authenticated baseline. Preserve that path and its hash.
+                run_suffix = staged_dir.name.removeprefix('.method-coverage-')
+                runtime_name = f'runtime-{run_suffix}.json.gz' if flags.get('runtime_policy') else 'runtime.json.gz'
+                runtime=_write_gzip(floor_staging/runtime_name,record);runtime['path']='ee_floor/'+runtime['path']
                 floor_promotions.append(runtime);execution_evidence['ee_floor_migration']=runtime
                 code_hash=__import__('hashlib').sha256(migration['calculation_code']).hexdigest()
                 relative='ee_floor/executed_code/'+code_hash+'/PPRCalculator.py'
@@ -984,21 +1016,23 @@ def _complete_model(root, metadata, expected, *, progress, compute, ee_floor=Non
                 progress(f"{metadata['unit_id']}: retained saved methods without rerunning: {', '.join(reused)}")
             execute = [key for key in pending if key not in reused]
             execution_dir = staged_dir
-            if execute and not migration and (coverage.get('methods') or retry_unavailable or execution_flags is not None):
+            policy_migration = migration and flags.get('runtime_policy')
+            if execute and (policy_migration or not migration and (
+                    coverage.get('methods') or retry_unavailable or execution_flags is not None)):
                 execution_dir = staged_dir / ('execution-' + staged_dir.name.removeprefix('.method-coverage-'))
                 execution_dir.mkdir()
             if migration and execute:
                 from tools.project_core.calculations.ee_floor_execution import load_execution, save_execution
-                from tools.scientific_helpers.sppr.method_coverage import method_settings
-                execution_settings={key:method_settings(key,flags,model) for key in execute}
-                cached=load_execution(model_dir,context,execute,execution_settings,staged_dir)
+                from tools.scientific_helpers.sppr.method_coverage import method_settings_inventory
+                execution_settings=method_settings_inventory(execute, flags, model)
+                cached=load_execution(model_dir,context,execute,execution_settings,execution_dir)
                 if cached:
                     calculated=cached['calculated'];execution_cache=cached['reference']
                     progress(f"{metadata['unit_id']}: reusing {len(execute)} completed executions from a prior publication attempt")
                 else:
-                    calculated=compute(model,flags,execute,staged_dir,progress=progress)
+                    calculated=compute(model,flags,execute,execution_dir,progress=progress)
                     check_inputs()
-                    execution_cache=save_execution(model_dir,context,execute,execution_settings,calculated,staged_dir)
+                    execution_cache=save_execution(model_dir,context,execute,execution_settings,calculated,execution_dir)
             else:
                 calculated=compute(model, flags, execute, execution_dir, progress=progress) if execute else {'methods':{}}
             if execution_dir != staged_dir:
@@ -1046,8 +1080,8 @@ def _complete_model(root, metadata, expected, *, progress, compute, ee_floor=Non
                     reference_key = key if key not in execution_evidence or execution_evidence[key] == evidence else key + ':' + execution_dir.name
                     execution_evidence[reference_key] = evidence
                     promoted_references.append((key,evidence))
-        if (any(sha(p) != fingerprint for p, fingerprint in before.items())
-                or any(p.exists() for p,value in owned.items() if value is None)):
+        check_inputs()
+        if any(p.exists() for p,value in owned.items() if value is None):
             raise ValueError('Inputs changed during method completion; no mixed input versions published')
         # Only promote exact returned evidence. A concurrent unrelated file is
         # neither owned by this run nor removed by its rollback.
@@ -1165,7 +1199,8 @@ def _complete_model(root, metadata, expected, *, progress, compute, ee_floor=Non
                       'execution_cache':execution_cache}
     except Exception:
         conflicts = []
-        for destination, data in backups.items():
+        for destination in sorted(written):
+            data = backups[destination]
             actual = sha(destination) if destination.is_file() else None
             if actual != owned[destination]:
                 conflicts.append(str(destination)); continue

@@ -1,0 +1,741 @@
+{
+  "status": "awaiting publication confirmation",
+  "model_id": "22_20251990_East_Coast_of_Scotland_(1991-1995)",
+  "variant_id": "seabird_no_self_loop_proportional_prey_derived_ba",
+  "method_count": 22,
+  "default_display_exclusions": [
+    "Cetaceans",
+    "Seabirds",
+    "Seals"
+  ],
+  "verified_against_published_te_2019": {
+    "scope": "all",
+    "catch_basis": "catch",
+    "year": 2019,
+    "status": "provisional: TE WARN; near-zero TE in Seabirds, Seals and Cetaceans; Scotland spatial transfer and partial mapping",
+    "ppr_tC_yr": 43579053.9072337,
+    "npp_tC_yr": 195637361.6687732,
+    "ppr_pct_npp": 22.275425069888172,
+    "eligible_catch_tonnes": 2717197.2863294235,
+    "covered_catch_tonnes": 2717197.2863294235,
+    "catch_coverage_pct": 100.00000000000001,
+    "catch_weighted_sppr": 144.34413251417953
+  },
+  "methods": [
+    {
+      "method": "SPPR_1986",
+      "outcome": "ok",
+      "grade": null,
+      "annual_status": {
+        "all": "provisional: Scotland spatial transfer and partial mapping",
+        "inner": "provisional: Scotland spatial transfer and partial mapping",
+        "PP": "unavailable: source scope unsupported"
+      },
+      "detail": "unavailable: source scope unsupported",
+      "settings": {
+        "description": "Pauly & Christensen (1986): one catch-weighted TL, fixed TE=0.1.",
+        "kwargs": {},
+        "mc_policy_origin": null,
+        "method": "SPPR_1986",
+        "seed": null,
+        "source_resolved": false,
+        "target": "SPPR_1986"
+      },
+      "evidence": "outputs/core/SPPR_1986.json.gz"
+    },
+    {
+      "method": "SPPR_1995_TE0.1",
+      "outcome": "ok",
+      "grade": null,
+      "annual_status": {
+        "all": "provisional: Scotland spatial transfer and partial mapping",
+        "inner": "provisional: Scotland spatial transfer and partial mapping",
+        "PP": "unavailable: source scope unsupported"
+      },
+      "detail": "unavailable: source scope unsupported",
+      "settings": {
+        "description": "Pauly & Christensen (1995): per-group TE^(1-TL) with global_TE=0.1.",
+        "kwargs": {
+          "global_TE": 0.1,
+          "weights": "consumption"
+        },
+        "mc_policy_origin": null,
+        "method": "SPPR_1995_TE0.1",
+        "seed": null,
+        "source_resolved": false,
+        "target": "SPPR_1995"
+      },
+      "evidence": "outputs/fixed10/SPPR_1995_TE0.1.json.gz"
+    },
+    {
+      "method": "SPPR_1995_TEmean",
+      "outcome": "ok",
+      "grade": null,
+      "annual_status": {
+        "all": "provisional: Scotland spatial transfer and partial mapping",
+        "inner": "provisional: Scotland spatial transfer and partial mapping",
+        "PP": "unavailable: source scope unsupported"
+      },
+      "detail": "unavailable: source scope unsupported",
+      "settings": {
+        "description": "Pauly & Christensen (1995): per-group TE^(1-TL) with global_TE='mean'. Arithmetic mean with consumer consumption weights.",
+        "kwargs": {
+          "global_TE": "mean",
+          "weights": "consumption"
+        },
+        "mc_policy_origin": null,
+        "method": "SPPR_1995_TEmean",
+        "seed": null,
+        "source_resolved": false,
+        "target": "SPPR_1995"
+      },
+      "evidence": "outputs/core/SPPR_1995_TEmean.json.gz"
+    },
+    {
+      "method": "SPPR_1995_TEmean_catch",
+      "outcome": "ok",
+      "grade": null,
+      "annual_status": {
+        "all": "provisional: Scotland spatial transfer and partial mapping",
+        "inner": "provisional: Scotland spatial transfer and partial mapping",
+        "PP": "unavailable: source scope unsupported"
+      },
+      "detail": "unavailable: source scope unsupported",
+      "settings": {
+        "description": "Pauly & Christensen (1995): per-group TE^(1-TL) with global_TE='mean'. Arithmetic mean with consumer catch weights. Consumer biomass fallback when consumer catch is zero.",
+        "kwargs": {
+          "global_TE": "mean",
+          "weights": "catch"
+        },
+        "mc_policy_origin": null,
+        "method": "SPPR_1995_TEmean_catch",
+        "seed": null,
+        "source_resolved": false,
+        "target": "SPPR_1995"
+      },
+      "evidence": "outputs/core/SPPR_1995_TEmean_catch.json.gz"
+    },
+    {
+      "method": "Ulanowicz_globalTEmean",
+      "outcome": "ok",
+      "grade": null,
+      "annual_status": {
+        "all": "provisional: Scotland spatial transfer and partial mapping",
+        "inner": "provisional: Scotland spatial transfer and partial mapping",
+        "PP": "provisional: Scotland spatial transfer and partial mapping"
+      },
+      "detail": "",
+      "settings": {
+        "description": "Nullspace form of the EwE path sum, global TE at the consumer consumption-weighted arithmetic mean (Jensen-able on TL).",
+        "kwargs": {
+          "TE_option": "global",
+          "global_TE": "mean",
+          "use_EE": false,
+          "weights": "consumption"
+        },
+        "mc_policy_origin": null,
+        "method": "Ulanowicz_globalTEmean",
+        "seed": null,
+        "source_resolved": true,
+        "target": "SPPR_EwE_Ulanowicz"
+      },
+      "evidence": "outputs/core/Ulanowicz_globalTEmean.json.gz"
+    },
+    {
+      "method": "Ulanowicz_globalTEmean_catch",
+      "outcome": "ok",
+      "grade": null,
+      "annual_status": {
+        "all": "provisional: Scotland spatial transfer and partial mapping",
+        "inner": "provisional: Scotland spatial transfer and partial mapping",
+        "PP": "provisional: Scotland spatial transfer and partial mapping"
+      },
+      "detail": "",
+      "settings": {
+        "description": "Nullspace form of the EwE path sum, global TE at the consumer catch-weighted arithmetic mean. Consumer biomass fallback when consumer catch is zero (Jensen-able on TL).",
+        "kwargs": {
+          "TE_option": "global",
+          "global_TE": "mean",
+          "use_EE": false,
+          "weights": "catch"
+        },
+        "mc_policy_origin": null,
+        "method": "Ulanowicz_globalTEmean_catch",
+        "seed": null,
+        "source_resolved": true,
+        "target": "SPPR_EwE_Ulanowicz"
+      },
+      "evidence": "outputs/core/Ulanowicz_globalTEmean_catch.json.gz"
+    },
+    {
+      "method": "Ulanowicz_TE",
+      "outcome": "ok",
+      "grade": null,
+      "annual_status": {
+        "all": "provisional: Scotland spatial transfer and partial mapping",
+        "inner": "provisional: Scotland spatial transfer and partial mapping",
+        "PP": "provisional: Scotland spatial transfer and partial mapping"
+      },
+      "detail": "",
+      "settings": {
+        "description": "Nullspace form of the EwE path sum, per-group TE (Jensen-able on TE).",
+        "kwargs": {
+          "TE_option": "TE",
+          "global_TE": null,
+          "use_EE": false,
+          "weights": "consumption"
+        },
+        "mc_policy_origin": null,
+        "method": "Ulanowicz_TE",
+        "seed": null,
+        "source_resolved": true,
+        "target": "SPPR_EwE_Ulanowicz"
+      },
+      "evidence": "outputs/core/Ulanowicz_TE.json.gz"
+    },
+    {
+      "method": "EwE_TE_noEE",
+      "outcome": "ok",
+      "grade": null,
+      "annual_status": {
+        "all": "provisional: Scotland spatial transfer and partial mapping",
+        "inner": "provisional: Scotland spatial transfer and partial mapping",
+        "PP": "provisional: Scotland spatial transfer and partial mapping"
+      },
+      "detail": "",
+      "settings": {
+        "description": "EwE path enumeration without EE weighting -- heavy method.",
+        "kwargs": {
+          "TE_option": "TE",
+          "max_paths": 100000,
+          "return_paths": false,
+          "silent": true,
+          "use_EE": false
+        },
+        "mc_policy_origin": null,
+        "method": "EwE_TE_noEE",
+        "seed": null,
+        "source_resolved": true,
+        "target": "SPPR_EwE"
+      },
+      "evidence": "outputs/paths/EwE_TE_noEE.json.gz"
+    },
+    {
+      "method": "EwE_TE_EE",
+      "outcome": "ok",
+      "grade": null,
+      "annual_status": {
+        "all": "provisional: Scotland spatial transfer and partial mapping",
+        "inner": "provisional: Scotland spatial transfer and partial mapping",
+        "PP": "provisional: Scotland spatial transfer and partial mapping"
+      },
+      "detail": "",
+      "settings": {
+        "description": "EwE path enumeration with EE weighting -- heavy method.",
+        "kwargs": {
+          "TE_option": "TE",
+          "max_paths": 100000,
+          "return_paths": true,
+          "silent": true,
+          "use_EE": true
+        },
+        "mc_policy_origin": null,
+        "method": "EwE_TE_EE",
+        "seed": null,
+        "source_resolved": true,
+        "target": "SPPR_EwE"
+      },
+      "evidence": "outputs/paths/EwE_TE_EE.json.gz"
+    },
+    {
+      "method": "SPPR_2015",
+      "outcome": "ok",
+      "grade": null,
+      "annual_status": {
+        "all": "provisional: Scotland spatial transfer and partial mapping",
+        "inner": "provisional: Scotland spatial transfer and partial mapping",
+        "PP": "provisional: Scotland spatial transfer and partial mapping"
+      },
+      "detail": "",
+      "settings": {
+        "description": "2015 Leontief method, includes cycles. Takes no arguments: PP-only filtering is applied downstream via get_PPR.",
+        "kwargs": {},
+        "mc_policy_origin": null,
+        "method": "SPPR_2015",
+        "seed": null,
+        "source_resolved": true,
+        "target": "SPPR_2015"
+      },
+      "evidence": "outputs/core/SPPR_2015.json.gz"
+    },
+    {
+      "method": "new_TE_noEEfix",
+      "outcome": "ok",
+      "grade": "WARN",
+      "annual_status": {
+        "all": "provisional: Scotland spatial transfer and partial mapping; WARN",
+        "inner": "provisional: Scotland spatial transfer and partial mapping; WARN",
+        "PP": "provisional: Scotland spatial transfer and partial mapping; WARN"
+      },
+      "detail": "",
+      "settings": {
+        "description": "Primary solver, TE_option='TE', EE=0 groups left unrepaired (reproduces 2015).",
+        "kwargs": {
+          "DET_TE_vals": 1,
+          "TE_option": "TE",
+          "det_collapse_mode": "never",
+          "det_external_sppr": 0,
+          "det_open_mode": "none",
+          "det_theta": 1,
+          "fix_EE_0_cases": false,
+          "flat": false,
+          "return_sppr": true,
+          "short": false,
+          "thresholds": {
+            "b_fail": 1.0,
+            "b_warn": 0.7,
+            "balance_fail": 0.05,
+            "balance_warn": 0.01,
+            "dc_row_tol": 1e-06,
+            "ee_marginal": 0.001,
+            "model_balance_fail": 0.1,
+            "model_balance_warn": 0.0001,
+            "rho_living_fail": 1.0,
+            "rho_living_warn": 0.7,
+            "sppr_det_warn": 10.0
+          }
+        },
+        "mc_policy_origin": null,
+        "method": "new_TE_noEEfix",
+        "seed": null,
+        "source_resolved": true,
+        "target": "diagnose_sppr"
+      },
+      "evidence": "outputs/core/new_TE_noEEfix.json.gz"
+    },
+    {
+      "method": "new_TE_EEfix",
+      "outcome": "ok",
+      "grade": "WARN",
+      "annual_status": {
+        "all": "provisional: TE WARN; near-zero TE in Seabirds, Seals and Cetaceans; Scotland spatial transfer and partial mapping",
+        "inner": "provisional: TE WARN; near-zero TE in Seabirds, Seals and Cetaceans; Scotland spatial transfer and partial mapping",
+        "PP": "provisional: TE WARN; near-zero TE in Seabirds, Seals and Cetaceans; Scotland spatial transfer and partial mapping"
+      },
+      "detail": null,
+      "settings": {
+        "method": "new_TE_EEfix",
+        "target": "diagnose_sppr",
+        "kwargs": {
+          "DET_TE_vals": 1,
+          "det_collapse_mode": "never",
+          "det_open_mode": "none",
+          "det_theta": 1,
+          "det_external_sppr": 0,
+          "fix_EE_0_cases": true,
+          "TE_option": "TE",
+          "short": false,
+          "flat": false,
+          "return_sppr": true,
+          "thresholds": {
+            "b_warn": 0.7,
+            "b_fail": 1.0,
+            "rho_living_warn": 0.7,
+            "rho_living_fail": 1.0,
+            "sppr_det_warn": 10.0,
+            "balance_warn": 0.01,
+            "balance_fail": 0.05,
+            "model_balance_warn": 0.0001,
+            "model_balance_fail": 0.1,
+            "dc_row_tol": 1e-06,
+            "ee_marginal": 0.001
+          }
+        },
+        "source_resolved": true,
+        "description": "Primary solver, TE_option='TE', EE=0 groups repaired.",
+        "seed": null,
+        "mc_policy_origin": null
+      },
+      "evidence": {
+        "relative_path": "results/diagnostics/2026-11-14_171200_seabird_derived_ba/outputs/corrected_TE.json",
+        "sha256": "6ad0898ceadc55ab87bde77d86b0594368ddf85a93b2f48986d66b71afcbc315"
+      }
+    },
+    {
+      "method": "new_GE",
+      "outcome": "ok",
+      "grade": "OK",
+      "annual_status": {
+        "all": "provisional: GE OK; Scotland spatial transfer and partial mapping",
+        "inner": "provisional: GE OK; Scotland spatial transfer and partial mapping",
+        "PP": "provisional: GE OK; Scotland spatial transfer and partial mapping"
+      },
+      "detail": null,
+      "settings": {
+        "method": "new_GE",
+        "target": "diagnose_sppr",
+        "kwargs": {
+          "DET_TE_vals": 1,
+          "det_collapse_mode": "never",
+          "det_open_mode": "none",
+          "det_theta": 1,
+          "det_external_sppr": 0,
+          "fix_EE_0_cases": true,
+          "TE_option": "GE",
+          "short": false,
+          "flat": false,
+          "return_sppr": true,
+          "thresholds": {
+            "b_warn": 0.7,
+            "b_fail": 1.0,
+            "rho_living_warn": 0.7,
+            "rho_living_fail": 1.0,
+            "sppr_det_warn": 10.0,
+            "balance_warn": 0.01,
+            "balance_fail": 0.05,
+            "model_balance_warn": 0.0001,
+            "model_balance_fail": 0.1,
+            "dc_row_tol": 1e-06,
+            "ee_marginal": 0.001
+          }
+        },
+        "source_resolved": true,
+        "description": "Primary solver, TE_option='GE' (should sit below TE).",
+        "seed": null,
+        "mc_policy_origin": null
+      },
+      "evidence": {
+        "relative_path": "results/diagnostics/2026-11-14_171200_seabird_derived_ba/outputs/corrected_GE.json",
+        "sha256": "5dc0523b2c5db6a7f04b798e0f11ba1587c5222ab4b8ea00758e970f9f72331a"
+      }
+    },
+    {
+      "method": "new_WithEgestion",
+      "outcome": "ok",
+      "grade": "OK",
+      "annual_status": {
+        "all": "provisional: With Egestion OK; Scotland spatial transfer and partial mapping",
+        "inner": "provisional: With Egestion OK; Scotland spatial transfer and partial mapping",
+        "PP": "provisional: With Egestion OK; Scotland spatial transfer and partial mapping"
+      },
+      "detail": null,
+      "settings": {
+        "method": "new_WithEgestion",
+        "target": "diagnose_sppr",
+        "kwargs": {
+          "DET_TE_vals": 1,
+          "det_collapse_mode": "never",
+          "det_open_mode": "none",
+          "det_theta": 1,
+          "det_external_sppr": 0,
+          "fix_EE_0_cases": true,
+          "TE_option": "With Egestion",
+          "short": false,
+          "flat": false,
+          "return_sppr": true,
+          "thresholds": {
+            "b_warn": 0.7,
+            "b_fail": 1.0,
+            "rho_living_warn": 0.7,
+            "rho_living_fail": 1.0,
+            "sppr_det_warn": 10.0,
+            "balance_warn": 0.01,
+            "balance_fail": 0.05,
+            "model_balance_warn": 0.0001,
+            "model_balance_fail": 0.1,
+            "dc_row_tol": 1e-06,
+            "ee_marginal": 0.001
+          }
+        },
+        "source_resolved": true,
+        "description": "Primary solver, TE_option='With Egestion' (should sit below GE).",
+        "seed": null,
+        "mc_policy_origin": null
+      },
+      "evidence": {
+        "relative_path": "results/diagnostics/2026-11-14_171200_seabird_derived_ba/outputs/corrected_With_Egestion.json",
+        "sha256": "1c5d267bdc8649a885798451a1ce2423c6fa3e175f31413cb113de1a9e5ee57c"
+      }
+    },
+    {
+      "method": "sym_TE_asPP",
+      "outcome": "ok",
+      "grade": null,
+      "annual_status": {
+        "all": "provisional: Scotland spatial transfer and partial mapping",
+        "inner": "provisional: Scotland spatial transfer and partial mapping",
+        "PP": "provisional: Scotland spatial transfer and partial mapping"
+      },
+      "detail": "",
+      "settings": {
+        "description": "Symbolic solver, TE_option='TE', diet_import_option='as_PP'.",
+        "kwargs": {
+          "DET_TE_vals": 1,
+          "TE": null,
+          "TE_option": "TE",
+          "det_collapse_mode": "never",
+          "det_external_sppr": 0,
+          "det_open_mode": "none",
+          "det_theta": 1,
+          "diet_import_option": "as_PP",
+          "fix_EE_0_cases": true,
+          "sppr_det_value": null
+        },
+        "mc_policy_origin": null,
+        "method": "sym_TE_asPP",
+        "seed": null,
+        "source_resolved": true,
+        "target": "SPPR_symbolic"
+      },
+      "evidence": "outputs/symbolic/sym_TE_asPP.json.gz"
+    },
+    {
+      "method": "sym_TE_asDC",
+      "outcome": "ok",
+      "grade": null,
+      "annual_status": {
+        "all": "provisional: Scotland spatial transfer and partial mapping",
+        "inner": "provisional: Scotland spatial transfer and partial mapping",
+        "PP": "provisional: Scotland spatial transfer and partial mapping"
+      },
+      "detail": "",
+      "settings": {
+        "description": "Symbolic solver, TE_option='TE', diet_import_option='as_DC'.",
+        "kwargs": {
+          "DET_TE_vals": 1,
+          "TE": null,
+          "TE_option": "TE",
+          "det_collapse_mode": "never",
+          "det_external_sppr": 0,
+          "det_open_mode": "none",
+          "det_theta": 1,
+          "diet_import_option": "as_DC",
+          "fix_EE_0_cases": true,
+          "sppr_det_value": null
+        },
+        "mc_policy_origin": null,
+        "method": "sym_TE_asDC",
+        "seed": null,
+        "source_resolved": true,
+        "target": "SPPR_symbolic"
+      },
+      "evidence": "outputs/symbolic/sym_TE_asDC.json.gz"
+    },
+    {
+      "method": "sym_GE_asPP",
+      "outcome": "ok",
+      "grade": null,
+      "annual_status": {
+        "all": "provisional: Scotland spatial transfer and partial mapping",
+        "inner": "provisional: Scotland spatial transfer and partial mapping",
+        "PP": "provisional: Scotland spatial transfer and partial mapping"
+      },
+      "detail": "",
+      "settings": {
+        "description": "Symbolic solver, TE_option='GE', diet_import_option='as_PP'.",
+        "kwargs": {
+          "DET_TE_vals": 1,
+          "TE": null,
+          "TE_option": "GE",
+          "det_collapse_mode": "never",
+          "det_external_sppr": 0,
+          "det_open_mode": "none",
+          "det_theta": 1,
+          "diet_import_option": "as_PP",
+          "fix_EE_0_cases": true,
+          "sppr_det_value": null
+        },
+        "mc_policy_origin": null,
+        "method": "sym_GE_asPP",
+        "seed": null,
+        "source_resolved": true,
+        "target": "SPPR_symbolic"
+      },
+      "evidence": "outputs/symbolic/sym_GE_asPP.json.gz"
+    },
+    {
+      "method": "sym_GE_asDC",
+      "outcome": "ok",
+      "grade": null,
+      "annual_status": {
+        "all": "provisional: Scotland spatial transfer and partial mapping",
+        "inner": "provisional: Scotland spatial transfer and partial mapping",
+        "PP": "provisional: Scotland spatial transfer and partial mapping"
+      },
+      "detail": "",
+      "settings": {
+        "description": "Symbolic solver, TE_option='GE', diet_import_option='as_DC'.",
+        "kwargs": {
+          "DET_TE_vals": 1,
+          "TE": null,
+          "TE_option": "GE",
+          "det_collapse_mode": "never",
+          "det_external_sppr": 0,
+          "det_open_mode": "none",
+          "det_theta": 1,
+          "diet_import_option": "as_DC",
+          "fix_EE_0_cases": true,
+          "sppr_det_value": null
+        },
+        "mc_policy_origin": null,
+        "method": "sym_GE_asDC",
+        "seed": null,
+        "source_resolved": true,
+        "target": "SPPR_symbolic"
+      },
+      "evidence": "outputs/symbolic/sym_GE_asDC.json.gz"
+    },
+    {
+      "method": "sym_WithEgestion_asPP",
+      "outcome": "ok",
+      "grade": null,
+      "annual_status": {
+        "all": "provisional: Scotland spatial transfer and partial mapping",
+        "inner": "provisional: Scotland spatial transfer and partial mapping",
+        "PP": "provisional: Scotland spatial transfer and partial mapping"
+      },
+      "detail": "",
+      "settings": {
+        "description": "Symbolic solver, TE_option='With Egestion', diet_import_option='as_PP'.",
+        "kwargs": {
+          "DET_TE_vals": 1,
+          "TE": null,
+          "TE_option": "With Egestion",
+          "det_collapse_mode": "never",
+          "det_external_sppr": 0,
+          "det_open_mode": "none",
+          "det_theta": 1,
+          "diet_import_option": "as_PP",
+          "fix_EE_0_cases": true,
+          "sppr_det_value": null
+        },
+        "mc_policy_origin": null,
+        "method": "sym_WithEgestion_asPP",
+        "seed": null,
+        "source_resolved": true,
+        "target": "SPPR_symbolic"
+      },
+      "evidence": "outputs/symbolic/sym_WithEgestion_asPP.json.gz"
+    },
+    {
+      "method": "sym_WithEgestion_asDC",
+      "outcome": "ok",
+      "grade": null,
+      "annual_status": {
+        "all": "provisional: Scotland spatial transfer and partial mapping",
+        "inner": "provisional: Scotland spatial transfer and partial mapping",
+        "PP": "provisional: Scotland spatial transfer and partial mapping"
+      },
+      "detail": "",
+      "settings": {
+        "description": "Symbolic solver, TE_option='With Egestion', diet_import_option='as_DC'.",
+        "kwargs": {
+          "DET_TE_vals": 1,
+          "TE": null,
+          "TE_option": "With Egestion",
+          "det_collapse_mode": "never",
+          "det_external_sppr": 0,
+          "det_open_mode": "none",
+          "det_theta": 1,
+          "diet_import_option": "as_DC",
+          "fix_EE_0_cases": true,
+          "sppr_det_value": null
+        },
+        "mc_policy_origin": null,
+        "method": "sym_WithEgestion_asDC",
+        "seed": null,
+        "source_resolved": true,
+        "target": "SPPR_symbolic"
+      },
+      "evidence": "outputs/symbolic/sym_WithEgestion_asDC.json.gz"
+    },
+    {
+      "method": "MC_new_GE",
+      "outcome": "ok",
+      "grade": null,
+      "annual_status": {
+        "all": "provisional: Scotland spatial transfer and partial mapping",
+        "inner": "provisional: Scotland spatial transfer and partial mapping",
+        "PP": "provisional: Scotland spatial transfer and partial mapping"
+      },
+      "detail": "",
+      "settings": {
+        "description": "Monte-Carlo over TE (10%/20%), kind='new', TE_option='GE', diverged draws excluded.",
+        "kwargs": {
+          "DET_TE_vals": 1,
+          "TE_error_cut_percent": 20,
+          "TE_error_percent": 10,
+          "TE_option": "GE",
+          "det_collapse_mode": "never",
+          "det_external_sppr": 0,
+          "det_open_mode": "none",
+          "det_theta": 1,
+          "diet_import_option": "as_DC",
+          "exclude_diverged": true,
+          "kind": "new",
+          "method_kwargs": {
+            "fix_EE_0_cases": true
+          },
+          "n_samples": 100,
+          "return_diagnostics": true,
+          "silent": true
+        },
+        "mc_policy_origin": {
+          "TE_error_cut_percent": "audited settings",
+          "TE_error_percent": "audited settings",
+          "n_samples": "audited settings",
+          "seed": "audited settings"
+        },
+        "method": "MC_new_GE",
+        "seed": 20261119,
+        "source_resolved": true,
+        "target": "monte_carlo_SPPR"
+      },
+      "evidence": "outputs/core/MC_new_GE.json.gz"
+    },
+    {
+      "method": "MC_new_TE_EEfix",
+      "outcome": "ok",
+      "grade": null,
+      "annual_status": {
+        "all": "provisional: Scotland spatial transfer and partial mapping",
+        "inner": "provisional: Scotland spatial transfer and partial mapping",
+        "PP": "provisional: Scotland spatial transfer and partial mapping"
+      },
+      "detail": "",
+      "settings": {
+        "description": "Monte-Carlo over TE (10%/20%), kind='new', TE_option='TE' with fix_EE_0_cases=True, diverged draws excluded.",
+        "kwargs": {
+          "DET_TE_vals": 1,
+          "TE_error_cut_percent": 20,
+          "TE_error_percent": 10,
+          "TE_option": "TE",
+          "det_collapse_mode": "never",
+          "det_external_sppr": 0,
+          "det_open_mode": "none",
+          "det_theta": 1,
+          "diet_import_option": "as_DC",
+          "exclude_diverged": true,
+          "kind": "new",
+          "method_kwargs": {
+            "fix_EE_0_cases": true
+          },
+          "n_samples": 100,
+          "return_diagnostics": true,
+          "silent": true
+        },
+        "mc_policy_origin": {
+          "TE_error_cut_percent": "audited settings",
+          "TE_error_percent": "audited settings",
+          "n_samples": "audited settings",
+          "seed": "audited settings"
+        },
+        "method": "MC_new_TE_EEfix",
+        "seed": 20261119,
+        "source_resolved": true,
+        "target": "monte_carlo_SPPR"
+      },
+      "evidence": "outputs/core/MC_new_TE_EEfix.json.gz"
+    }
+  ]
+}

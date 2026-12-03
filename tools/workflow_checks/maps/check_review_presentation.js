@@ -6,7 +6,7 @@ class Element {
 }
 const document={createElement:tag=>new Element(tag),createTextNode:text=>new Element('#text',text)};
 const context={document};vm.createContext(context);
-vm.runInContext(fs.readFileSync(require('node:path').resolve(__dirname,'../../project_core/maps/researcher_review.js'),'utf8'),context);
+for(const script of ['researcher_group_scope.js','researcher_review.js'])vm.runInContext(fs.readFileSync(require('node:path').resolve(__dirname,'../../project_core/maps',script),'utf8'),context);
 const review=vm.runInContext('PPRResearcherReview',context);
 const collect=e=>e.textContent+e.children.map(collect).join('');
 const pending=new Element('div');assert.equal(review.append(pending,{id:'pending',review_flags:['WARN'],review_note:'provisional'}),false);
@@ -18,12 +18,15 @@ const model={researcher_review:{status:'Validated by researcher',researcher_name
     {heading:'GE and TE diagnostics',rows:[{...row('rho_living = 0.32'),label:'GE'},{...row('Exact TE'),label:'TE'}]},
     {heading:'Groups excluded from displayed PPR',rows:[row('Exact SPPR')]},
     {heading:'Geographic fit',rows:[row('Exact geography')]},{heading:'Taxon mapping confidence',reference:['2019 landings']}],
-  note:'Approved closing note',report_path:'regions/review.docx'}};
+  note:'Approved closing note',report_path:'regions/review.docx',excluded_group_ids:['Pinnipeds','Seabirds']}};
 const snapshot=JSON.stringify(model),approved=new Element('div');assert.equal(review.append(approved,model),true);
 assert.deepEqual(approved.children[0].children.filter(e=>e.tag==='h4').map(e=>e.textContent),
   ['Model extraction notes','GE diagnostics','TE diagnostics','SPPR Calculation Notes','Geographic fit','Taxon mapping confidence']);
 assert.equal(JSON.stringify(model),snapshot,'Presentation must retain the approved source snapshot');
-assert(collect(approved).includes('rho_living = 0.32'));assert(collect(approved).includes('Approved closing note'));
+assert(collect(approved).includes('rho_living = 0.32'));assert(collect(approved).includes('Historical review note · Approved closing note'));
+assert(collect(approved).includes('The current project defaults include Pinnipeds in displayed catch and PPR.'));
+assert.match(review.groupAnnotation(model,'Pinnipeds'),/Excluded in signed review, included by default/);
+assert.match(review.groupAnnotation(model,'Seabirds'),/Excluded from displayed PPR by researcher/);
 assert(collect(approved).includes('Reviewer'));assert(!collect(approved).includes('Model not yet validated'));
 const reason='Reason – too strong living compartments recycling due to near-zero EE values (rho_living = 0.99).';
 const rejectedModel={id:'rejected',label:'Original model label',researcher_review:{

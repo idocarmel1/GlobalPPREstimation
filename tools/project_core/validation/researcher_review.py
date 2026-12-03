@@ -27,6 +27,8 @@ def removed_group_names(sppr_text):
     if re.search(r'Groups removed from calculations?:', sppr_text):
         expanded = []
         for line in lines:
+            if re.match(r'^\s*All due to\b', line, re.I):
+                continue
             numbered = re.match(r'^\s*Near-zero (?:GE|TE):\s*(.+?)\s*\.?$', line)
             entries = [re.fullmatch(r'(.+?)\s*\(\d+\)', part.strip())
                        for part in re.split(r',\s*|\s+and\s+', numbered.group(1))] if numbered else []
@@ -115,7 +117,7 @@ def table_rows(archive, name, table):
         if values.get(0) == '@table':
             current = values.get(1)
             headers = None
-        elif current == table and values:
+        elif current == table and any(value not in (None, '') for value in values.values()):
             if headers is None:
                 headers = [values.get(i) for i in range(max(values) + 1)]
                 header_row = row
@@ -548,13 +550,16 @@ def reviewed_layout(text):
     end = text.index('/* Compact preferences shared by the two standalone pages.', start)
     from tools.project_core.maps.provisional_display import provisional_layout
     group_source = (directory / 'original_html_layout/calculation_modules/group_metrics.js').read_text(encoding='utf-8')
-    # Signed exclusions are the initial display policy. Explicit browser/URL
-    # selections override that policy without changing the recorded review.
+    group_scope = (directory / 'researcher_group_scope.js').read_text(encoding='utf-8')
+    first_line_end = group_source.index('\n')
+    group_source = group_source[:first_line_end + 1] + group_scope + '\n' + group_source[first_line_end + 1:]
+    # Project defaults include mammal groups from the signed exclusions.
+    # Explicit browser/URL selections still take precedence.
     selection_start = group_source.index('  function selection(model,ids){')
     selection_end = group_source.index('  const active=', selection_start)
     group_source = group_source[:selection_start] + '''  function selection(model,ids){
     const list=model?.group_data?.groups||[],manual=Array.isArray(ids);
-    const excluded=new Set(model?.display_ppr_excluded_group_ids||[]);
+    const excluded=new Set(PPRReviewGroupScope.defaultExclusions(model));
     const names=new Set(manual?ids:list.filter(g=>!excluded.has(g.id)).map(g=>g.id));
     const indices=list.flatMap((g,i)=>names.has(g.id)?[i]:[]);
     const catch_indices=manual?indices:list.map((g,i)=>i);
@@ -569,12 +574,12 @@ def reviewed_layout(text):
     # Checkbox and bulk actions persist exact user choices, including All.
     text = text.replace("function selection(){const {model}=current();return new Set(store.data.selections[key()]??model?.group_data.groups.map(g=>g.id)??[]);}",
         "    function selection(){const {model}=current();return new Set(PPRGroups.selection(model,store.data.selections[key()]).ids);}")
-    text = text.replace("key==='name'?row.name:finite(row[key])", "key==='name'?row.name+((current().model?.display_ppr_excluded_group_ids||[]).includes(row.id)?' · Excluded from displayed PPR by researcher':''):finite(row[key])")
-    text = text.replace("if(ids.length===allIds.length&&allIds.every(id=>ids.includes(id)))", "if(!model.display_ppr_excluded_group_ids?.length&&ids.length===allIds.length&&allIds.every(id=>ids.includes(id)))")
-    text = text.replace("if(ids.size===model.group_data.groups.length)", "if(!model.display_ppr_excluded_group_ids?.length&&ids.size===model.group_data.groups.length)")
+    text = text.replace("key==='name'?row.name:finite(row[key])", "key==='name'?row.name+PPRResearcherReview.groupAnnotation(current().model,row.id):finite(row[key])")
+    text = text.replace("if(ids.length===allIds.length&&allIds.every(id=>ids.includes(id)))", "if(!PPRReviewGroupScope.defaultExclusions(model).length&&ids.length===allIds.length&&allIds.every(id=>ids.includes(id)))")
+    text = text.replace("if(ids.size===model.group_data.groups.length)", "if(!PPRReviewGroupScope.defaultExclusions(model).length&&ids.size===model.group_data.groups.length)")
     text = text.replace("prefs.ranges={};delete store.data.selections[key()];notify();loadModel();",
         "prefs.ranges={};const {model}=current();setSelection(model.group_data.groups.map(g=>g.id));loadModel();")
-    text = text.replace("${selected.size} of ${model?.group_data.groups.length||0} groups selected · ${visibleRows().length} matching", "${selected.size} of ${model?.group_data.groups.length||0} groups included in displayed PPR · ${(model?.display_ppr_excluded_group_ids||[]).length} researcher exclusions · ${visibleRows().length} matching")
+    text = text.replace("${selected.size} of ${model?.group_data.groups.length||0} groups selected · ${visibleRows().length} matching", "${selected.size} of ${model?.group_data.groups.length||0} groups included in displayed PPR · ${PPRReviewGroupScope.defaultExclusions(model).length} default researcher exclusions · ${visibleRows().length} matching")
     text = text.replace("const {unit,model}=current();if(!model)return;const prefs=preferences(),context=getContext();", "const {unit,model}=current();if(!model)return;PPRResearcherReview.decorateName(models,model);const prefs=preferences(),context=getContext();")
     text = text.replace("fill(models,modelList.map(m=>[m.id,m.label||m.id]));", "fill(models,modelList.map(m=>[m.id,m.label||m.id]));for(const option of models.options){PPRResearcherReview.decorateName(option,modelList.find(m=>m.id===option.value));}")
     # The reviewed model is selected independently of the chosen PPR method.

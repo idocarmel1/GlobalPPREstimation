@@ -4,7 +4,7 @@ SPPR is the production required from basal sources per unit of a group's product
 
 Sources: [calculator implementation](../tools/scientific_code/PPREstimation/PPRCalculator.py), [exporter implementation](../tools/scientific_code/PPREstimation/create_PPRS_excel.py), [User Guide](PPREstimation/USER_GUIDE.md), and [SPPR Methods](sppr_methods.md). The implementations govern exact defaults.
 
-Both calculator constructors default to `use_ee_floor=True, ee_floor=0.1`; explicit OFF preserves the audited baseline. A finite threshold in `[0, 1]` is required, and Booleans are rejected. The floor applies once after audited initialization to eligible real living groups, including primary producers. It changes effective EE/M0 and records the removed mortality as a hypothetical external nonfishery sink. It is not a solver keyword or a catch adjustment. [Model loading](model_loading.md#ee-floor-a-calculation-assumption) explains the state sequence; the [shared floor contract](../tools/skills/paper-to-ppr/references/ee-floor.md) defines accounting, affected-method reruns and evidence.
+New calculators default to `use_ge_floor=True, ge_floor=0.03` and `use_ee_floor=True, ee_floor=0.1`. After completion, the GE floor sends additional consumer production to a hypothetical external nonfishery sink. The EE floor then checks the updated EE and redirects some mortality to that sink for eligible groups still below the cutoff. Both settings act on the model before it reaches the SPPR methods. Set `use_ge_floor=False` to recover the previous calculation behavior for the chosen EE setting. [Model loading](model_loading.md#ge-floor) explains the accounting and historical settings.
 
 ## Direct validation and the primary solver
 

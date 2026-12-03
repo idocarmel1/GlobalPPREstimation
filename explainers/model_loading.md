@@ -2,7 +2,7 @@
 
 `model.json` should represent the extracted model values, with missing values and any accepted corrections or transformations traceable to their evidence. It is not automatically the exact model used in calculations: a selected JSON can already be an accepted transformed variant, and loading changes the in-memory representation further. Each distinct variant owns its single canonical model.json and adjacent model_notes.md under the [project layout](structure.md); no redundant source-model or computational-input JSON accompanies it. The regional selection, input hash, executed code and recorded settings establish which version produced a result. The [project guide](../README.md) and [direct-diagnostics contract](../tools/skills/paper-to-ppr/references/direct-diagnostics.md) require candidate-specific settings; the defaults below are not a universal regional configuration.
 
-The forward sequence is **selected input → parsed groups and flows → deterministic completion → optional LIM → completed audited state → optional EE floor → SPPR**. Inspect source, completed pre-floor and effective runtime values separately.
+The forward sequence is **selected input → parsed groups and flows → deterministic completion → optional LIM → completed audited state → optional GE floor → optional EE floor → SPPR**. Inspect source, completed pre-floor and effective runtime values separately.
 
 ## Default settings: what they mean
 
@@ -18,7 +18,10 @@ The [exporter's `load_model()`](../tools/scientific_code/PPREstimation/create_PP
 | `normalize_DC` | `True` | `False` in `from_modeldata()` | Divide every nonzero diet row by its sum, including imported food. This enforces relative diet fractions but changes reported fractions. The bare constructor defaults to normalize_DC=False and passes an explicit request through; it does not normalize unless requested. |
 | `DC_tol` | `0.001` | `0.001` in `from_modeldata()` | Allow 0.001 absolute consumer-row deviation before a warning under normalization, or rejection without it. The code documents rounding as the rationale; a material deficit still needs source review. |
 | `balance_BA_after_DC_normalization` | `True` | `True` | For an eligible living group whose raw production identity is already consistent and whose counterfactual terms are finite, offset normalization-induced predation by the negative delta in runtime biomass accumulation. Other groups retain their original runtime BA and a reason in the transformation ledger. Input ModelData/JSON remains unchanged; this is computational closure, not observed BA. |
-| `use_ee_floor`, `ee_floor` | `True`, `0.1` | `True`, `0.1` | Apply the runtime EE floor once after audited completion. Explicit OFF preserves the preceding numerical behavior; floor thresholds must be finite numbers in `[0, 1]`, excluding Booleans. Historical saved configurations retain their recorded settings rather than inheriting new defaults. |
+| `use_ee_floor`, `ee_floor` | `True`, `0.1` | `True`, `0.1` | Apply the runtime EE floor to eligible groups whose effective EE stays below the threshold after the GE step. |
+| `use_ge_floor`, `ge_floor` | `True`, `0.03` | `True`, `0.03` | Apply the runtime GE floor to eligible consumers before testing the EE cutoff. Use `use_ge_floor=False` or the standalone exporter's `--no-ge-floor` to opt out. |
+
+Floor values accept finite numbers in `[0, 1]`, excluding Booleans. The GE default applies to fresh construction, including fresh seed dictionaries. Completed historical states and audited configurations without a recorded GE setting keep GE flooring off.
 
 With normalization enabled, even rows within tolerance are rescaled. An empty consumer row stays zero after normalization; this operation cannot reconstruct missing prey.
 
@@ -54,10 +57,18 @@ Construction checks balance and creates a separate `balanced_model` copy. Its de
 
 ## EE floor: a calculation assumption
 
-After the completed audited initialization, the default floor raises valid EE below 0.1 for eligible real living consumers and primary producers with positive production. Detritus, synthetic/import groups, operational nonfeeding groups and invalid/missing inputs are excluded; unknown or invalid source EE stays excluded even when the loader supplied a runtime value. It sets `M0_effective = P × (1 − EE_effective)` and records `external_mortality_export = M0_before_floor − M0_effective`. This hypothetical nonfishery export preserves living biomass, production, consumption, diets, predation, catch, respiration, egestion, living accumulation and migration. Fishery PPR still uses catch alone.
+After the GE step, the default EE floor raises valid effective EE strictly below 0.1 for eligible real living consumers and primary producers with positive production. Detritus, synthetic/import groups, operational nonfeeding groups and invalid/missing inputs are excluded; unknown or invalid source EE stays excluded even when the loader supplied a runtime value. It sets `M0_effective = P × (1 − EE_effective)` and adds `M0_before_floor − M0_effective` to the external nonfishery sink. This hypothetical nonfishery export preserves living biomass, production, consumption, diets, predation, catch, respiration, egestion, living accumulation and migration. Fishery PPR still uses catch alone.
 
 Reduced mortality plus unchanged egestion follow the existing detritus fate fractions; the removed mortality leaves through the new sink once. Detritus inflows, stock residuals and unrouted export are refreshed. A negative stock residual remains an explicit limitation rather than becoming an invented source. Production and SPPR budget checks include the external sink separately from detritus export. Compare `source_EE`/`source_M0`, `EE_before_floor`/`M0_before_floor` and effective values in the saved ledger.
 
 The [shared EE-floor contract](../tools/skills/paper-to-ppr/references/ee-floor.md) describes migration and provenance. An explicit `calculation_engine_upgrade='ee_floor_v1'` keeps archived loader bytes as the audited base and runs current accounting after initialization, recording both code hashes. Missing historical flags do not establish ON; unsupported pinned ON configurations reject. Original signed diagnostics remain historical review evidence, and new diagnostics have their own eligibility.
+
+## GE floor
+
+The GE floor acts across the completed food web before EE eligibility is evaluated. It applies to living consumers with finite production and finite positive biomass and consumption, including eligible mammals. Producers, detritus and imports keep their completed values during the GE step.
+
+When `P < 0.03 × Q`, the default sets `P_new = 0.03 × Q`, `PB_new = P_new / B`, and `R_new = Q − egestion − P_new`. It derives effective EE as `1 − M0_effective / P_new`. The increase `P_new − P_old` goes to the shared external nonfishery sink. The GE step holds biomass, consumption, diets, catch, predation, migration, egestion, biomass accumulation, internal mortality and detritus flows fixed. A consumer starting at 1% GE and 0.02 EE reaches about 0.673 EE at 3% GE and is above the default EE cutoff.
+
+`external_mortality_export` is the combined flow used once in the production and SPPR budgets. `ee_floor_ledger` records the EE step and `ge_floor_export` records the separate GE contribution by group. Standalone workbook exports include the per-group GE contribution. The [sensitivity study](../research/human/ge_floor_sensitivity_20261119/README.md) analyzed its own historical scenario, which allocated the additional production to biomass accumulation.
 
 Automatic completion or algebraic balance is neither scientific approval nor evidence of the authors' native Ecopath balancing. Compare extracted values, transformed input, runtime changes and diagnostics before interpreting results. The [user guide](PPREstimation/USER_GUIDE.md) and [methods reference](sppr_methods.md) provide background; actual source behavior governs the distinctions above.

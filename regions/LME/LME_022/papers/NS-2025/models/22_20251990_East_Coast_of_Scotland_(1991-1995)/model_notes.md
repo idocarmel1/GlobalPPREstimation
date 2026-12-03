@@ -1,5 +1,11 @@
 # 22_20251990_East_Coast_of_Scotland_(1991-1995)
 
+## Selected for North Sea publication on 19 November 2026
+
+The researcher chose the validated 1991–1995 East Coast of Scotland model after reviewing unusually high production-to-consumption efficiencies in the ICES/Rpath North Sea model. Scotland covers roughly 40% of the North Sea LME (37–42%), versus roughly 87% for ICES/Rpath, and has 25 ecological groups with no juvenile/adult stanzas. The choice reflects these trade-offs and applies the Scotland model to LME catch beyond its original spatial and temporal scope.
+
+The [signed review](model_validation/validation.docx) by Ido Carmel on 14 November 2026 covers the corrected seabird runtime below. The selected result uses GE, TE and With Egestion under that retained runtime with the EE floor off. TE retains its warning. Seabirds, Seals and Cetaceans are excluded by default from displayed PPR. The workbook arithmetic retains all mapped groups. Other methods and Monte Carlo draws remain in the historical coefficient workbook with their original provenance. See the [publication record](results/diagnostics/2026-11-19_scotland_selection/publication_handoff.json).
+
 ## Runtime correction prepared for review on 14 November 2026
 
 The current regional Overview selects `ICES_WGSAM2015_North_Sea_1991`. This Scotland model is the explicitly named correction candidate; no regional selection or researcher decision is changed. The historical administrative/source descriptions below are retained as historical evidence.

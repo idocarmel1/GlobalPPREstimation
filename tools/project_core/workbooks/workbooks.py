@@ -163,7 +163,13 @@ def update_book(path, book):
     from tools.project_core.registry.publication import guarded_replace
     path=Path(path)
     if not path.exists():return write_book(path,book)
-    baseline=sha(path);original=read_book(path);w=openpyxl.load_workbook(path)
+    baseline=sha(path)
+    # Own the file handle so an openpyxl worksheet reader cannot keep the
+    # original workbook open when Windows performs the guarded replacement.
+    with path.open('rb') as source:
+        original=read_book(source)
+        source.seek(0)
+        w=openpyxl.load_workbook(source)
     try:
         for title,blocks in book.items():
             if not blocks:continue

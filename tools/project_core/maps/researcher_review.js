@@ -68,20 +68,27 @@ const PPRResearcherReview=(()=>{
       }
       if(section.appendix_path){const a=node('a','Excel taxon appendix and Sources');a.href=localLink(section.appendix_path);wrap.appendChild(a);}
     }
-    const note=node('p',review.note);note.className='researcher-note';wrap.appendChild(note);
+    const restored=PPRReviewGroupScope.restoredMammals(model);
+    const note=node('p',restored.length?'Historical review note · '+review.note:review.note);note.className='researcher-note';wrap.appendChild(note);
+    if(restored.length)wrap.appendChild(node('p',`The current project defaults include ${restored.join(', ')} in displayed catch and PPR.`));
     const links=node('p');links.className='researcher-review-links';const report=node('a','Researcher validation report');report.href=localLink(review.report_path);links.appendChild(report);wrap.appendChild(links);
     parent.appendChild(wrap);return true;
+  }
+  function groupAnnotation(model,id){
+    if(PPRReviewGroupScope.defaultExclusions(model).includes(id))return ' · Excluded from displayed PPR by researcher';
+    if(PPRReviewGroupScope.restoredMammals(model).includes(id))return ' · Excluded in signed review, included by default';
+    return '';
   }
   function selectionSummary(units,settings,unitIds){
     let excluded=0;const selectedKeys=new Set();
     for(const [id,u] of Object.entries(units)){
       if(unitIds&&!unitIds.includes(id))continue;
       const defaultId=typeof u.default_model==='number'?u.models?.[u.default_model]?.id:u.default_model;
-      const model=u.models?.find(m=>m.id===(settings.models[id]||defaultId));excluded+=(model?.display_ppr_excluded_group_ids||[]).length;
+      const model=u.models?.find(m=>m.id===(settings.models[id]||defaultId));excluded+=PPRReviewGroupScope.defaultExclusions(model).length;
       if(model)selectedKeys.add(id+'::'+model.id);
     }
     const manual=Object.keys(settings.selections).filter(key=>!unitIds||selectedKeys.has(key)).length;
     return excluded?`${excluded} groups excluded from displayed PPR by researcher${manual?` · ${manual} models with user selections`:''}`:manual?`${manual} models with group selections`:'All model groups included';
   }
-  return {append,appendName,selectionSummary,isValidated,decorateName};
+  return {append,appendName,groupAnnotation,selectionSummary,isValidated,decorateName};
 })();

@@ -48,6 +48,40 @@ _EE_FLOOR_PREDECESSORS = {
     '_sample_SPPR_new_forced_balance': 'caabfec6d380cb118c9bcd8d1df942e22fbd84b5a473862f67ed3d6ca6970868',
 }
 _EE_FLOOR_ADDITIONS = {'validate_ee_floor', 'apply_ee_floor', '_sync_effective_table', '_with_external_mortality'}
+_GE_FLOOR_ADDITIONS = {'validate_ge_floor', 'apply_ge_floor', '_configure_floors',
+    '_restore_floor_baseline', '_restore_ge_floor_base', '_apply_ge_floor',
+    '_apply_ee_floor', '_refresh_floor_balance'}
+# Admit the exact prior EE-only calculations without running the new GE default.
+_GE_FLOOR_PREDECESSORS = {
+    'apply_ee_floor': '69a313ba3a1ebc33ae9a3ea8d0a6bd7294e0547ebbd21dde1f5f201a89df4f99',
+    '_sync_effective_table': '773938f04baf1763452c1b7bb8c930939b9ed86ff7ac45abbc97dac5c1dcb087',
+    'balance_model': 'a244a11a5d0b9ae28c130296e120a01e33b64fb6ab33bb9c165e61009243a983',
+    'diagnose_sppr': '8f819020f9e55b515f63b6cc292e85ae8fa7e39e60b531b5b312737e73a758b0',
+}
+_EE_ONLY_UPGRADE_AST = 'b8fa34f10863aaf60c41672dabd197d9e541297cdbd7303875ff099011434e99'
+
+
+# Exact scientific bodies from the GE-first engine before seabird routing.
+_SEABIRD_ROUTING_PREDECESSORS = {
+    '_configure_floors': '863a28e7838be8fa9858674ff4a45abf5aaf6f74bc412f6e6bddad5985d9912b',
+    '_refresh_floor_balance': 'a1fa635e9136212690784686b977030253db333e6e72fcd814d465dce7b940b8',
+    '_sync_effective_table': '942a96a532b424396987a1884921e7c4b2a1a3525778ead9a54576742225090d',
+    'is_model_balanced': '3c028ef8c9d5cb6b5ba0beb88a103388744522e83afe1d93ae581c9541a7e2df',
+    'balance_model': '0a94ad6866d8ad34da07ce8ac62df6a185371fbbf9bcddeed8cec3c1ce1f0bfd',
+    '_sppr_unrouted_export': '3b68d24d056dbeb915a76c0c4e3775bdbce8f37b79e9cc54b3a2595a2f3eac52',
+    'get_Z': 'a332e9c46daacf4afe23d8f6049b22c93b45930feb20b89428acb0ab5fa8bbad',
+    'get_TE': '846061ccb99e288eb9e9f13494bd726848f3cb475f038d089f57ad1f83e7dccb',
+    'get_aggregated_TE': '2fb2c6c5cf2dac93e60c3076ff8a3972e60a7a84086f7413975b5e0ff3be22ed',
+    'get_TL': 'e8e66c8c03751aa947426c5e536efb4a1fae07d9f8072aca652b991c5ac5e3fa',
+    'SPPR_2015': '58ce744d138569bc2f425bf706812a078ffc9df73d15b618d8902c189118e26a',
+    '_build_det_BC': '9a75e215925dca080da4c839fd4815ac6af415c6b051210ecedfbbfe38a07495',
+    '_solve_det_scaling': 'b9fb5661c59dd6f264b39ade44c8eb30810aeaf918a4f5a87a802a1b3dd843fe',
+    'SPPR_new': '25eead80420b418d25ef92f850b7ce97ba2e253ba9241522d276cf27aa7e893f',
+    '_SPPR_symbolic_helper_diet_import_as_PP': 'c63f2a15da9853695ea282c32d11643eb2715b7c6e027452b82ecd7065ab68c7',
+    '_SPPR_symbolic_helper_diet_import_as_DC': 'f9afc1d2d16bb98c91952f0cda05b52f74bd829492c59d0c65dcd6d4660782dc',
+}
+_SEABIRD_ROUTING_ADDITIONS = {'_apply_seabird_routing', 'apply_seabird_mortality_routing', '_m0_to_detritus', '_remove_seabird_routing'}
+_GE_ONLY_UPGRADE_AST = 'ff083c67498c0d9a9b43e930b165b58d6c4edce4b69cdf9b62a8859837706fba'
 
 
 def _engine_paths(flags=None, model_path=None):
@@ -88,11 +122,13 @@ def engine_identity(flags=None, model_path=None):
     if derivative is not None:
         label = ('ewe_path_optimization' if flags['audited_replay'].get('ew_e_optimized') is not None
                  else 'symbolic_repair')
-        identity[label + '/PPRCalculator.py'] = _hash_bytes(derivative.read_bytes())
+        identity[label + '/PPRCalculator.py'] = _hash_bytes(_derivative_source(derivative, flags, model_path))
     return identity
 
 
 def _derivative_engine_path(flags=None, model_path=None):
+    if flags and 'runtime_policy' in flags:
+        return _derivative_engine_path(_baseline_flags(flags), model_path)
     replay = _validated_replay(flags, model_path)
     references = {key: replay[key] for key in ('symbolic_repair', 'ew_e_optimized')
                   if replay and replay.get(key) is not None}
@@ -123,12 +159,33 @@ def _derivative_engine_path(flags=None, model_path=None):
     return path
 
 
+def _derivative_source(path, flags, model_path):
+    if 'runtime_policy' not in flags:
+        return path.read_bytes()
+    # The old derivative has already been re-derived and authenticated against
+    # its old base. Preserve its exact recipe on the requested policy engine.
+    base = _calculation_engine_path(flags, model_path).read_bytes().decode('utf-8-sig')
+    replay = flags['audited_replay']
+    if replay.get('ew_e_optimized') is not None:
+        from .ewe_path_optimization import repair_ewe_source
+        derived, _ = repair_ewe_source(base)
+    else:
+        from .symbolic_repairs import repair_symbolic_source, HELPERS_BY_VERSION
+        version = replay['symbolic_repair']['repair']
+        if version == 'symbolic_repairs_v1' and HELPERS_BY_VERSION['symbolic_repairs_v2'] in base:
+            checked, _ = repair_symbolic_source(base, repair='symbolic_repairs_v2')
+            base = checked.replace(HELPERS_BY_VERSION['symbolic_repairs_v2'], HELPERS_BY_VERSION[version], 1)
+        derived, _ = repair_symbolic_source(base, repair=version)
+    return derived.encode('utf-8')
+
+
 def _with_symbolic_repair(engine, flags, model_path):
     """Load the single explicitly authenticated symbolic or EwE derivative."""
     path = _derivative_engine_path(flags, model_path)
     if path is None:
         return engine
-    digest = _hash_bytes(path.read_bytes())
+    source = _derivative_source(path, flags, model_path)
+    digest = _hash_bytes(source)
     paths = _engine_paths(flags, model_path)
     cache_key = (str(path), digest, tuple(
         (name, str(paths[name]), _hash_bytes(paths[name].read_bytes()))
@@ -137,7 +194,8 @@ def _with_symbolic_repair(engine, flags, model_path):
     if prefix not in sys.modules:
         dependency_data = sys.modules[engine[1].__module__]
         dependency_utils = _isolated_module(paths['utils.py'], prefix+'_utils', {})
-        _isolated_module(path, prefix, {'ModelData': dependency_data, 'utils': dependency_utils})
+        _isolated_module(path, prefix, {'ModelData': dependency_data, 'utils': dependency_utils},
+                         source_bytes=source)
     module = sys.modules[prefix]
     if module._executed_source_sha256 != digest:
         raise ValueError('Executed derivative hash mismatch')
@@ -173,7 +231,17 @@ def _calculation_engine_path(flags=None, model_path=None):
     return calculation
 
 
-def _scientific_ast(path):
+def _portable_ast_dump(tree):
+    """Use the pre-type-parameter AST format for version-independent hashes."""
+    for node in ast.walk(tree):
+        if getattr(node, 'type_params', None) == []:
+            node._fields = tuple(name for name in node._fields if name != 'type_params')
+    if sys.version_info >= (3, 13):
+        return ast.dump(tree, include_attributes=False, show_empty=True)
+    return ast.dump(tree, include_attributes=False)
+
+
+def _scientific_ast(path, *, portable=False):
     tree = ast.parse(path.read_text(encoding='utf-8-sig'))
     calculator = next(node for node in tree.body
                       if isinstance(node, ast.ClassDef) and node.name == 'PPRCalculator')
@@ -185,22 +253,30 @@ def _scientific_ast(path):
             return node
     loader_methods = {'__init__', 'from_dict', 'from_modeldata', '_fill_properties',
                       'apply_lim', '_reconcile_normalized_diet_biomass_accum'}
-    return {node.name: ast.dump(StripDocstrings().visit(node), include_attributes=False)
+    dump = _portable_ast_dump if portable else ast.dump
+    return {node.name: dump(StripDocstrings().visit(node))
             for node in calculator.body if isinstance(node, ast.FunctionDef)
             and node.name not in loader_methods}
 
 
 def _compatible_scientific_ast(archived_path, calculation_path):
     archived, current = _scientific_ast(archived_path), _scientific_ast(calculation_path)
-    if set(archived)-set(current) or set(current)-set(archived)-_EE_FLOOR_ADDITIONS:
+    if set(archived)-set(current) or set(current)-set(archived)-_EE_FLOOR_ADDITIONS-_GE_FLOOR_ADDITIONS-_SEABIRD_ROUTING_ADDITIONS:
         return False
-    for name, body in archived.items():
-        if body != current[name] and _hash_bytes(body.encode('utf-8')) != _EE_FLOOR_PREDECESSORS.get(name):
-            return False
-    return True
+    differences = {name for name, body in archived.items() if body != current[name]
+                   and _hash_bytes(body.encode('utf-8')) != _EE_FLOOR_PREDECESSORS.get(name)}
+    if not differences:
+        return True
+    predecessors = _GE_FLOOR_PREDECESSORS.keys() | _SEABIRD_ROUTING_PREDECESSORS.keys()
+    if differences - predecessors:
+        return False
+    portable = _scientific_ast(archived_path, portable=True)
+    return all(_hash_bytes(portable[name].encode('utf-8')) in
+               (_GE_FLOOR_PREDECESSORS.get(name), _SEABIRD_ROUTING_PREDECESSORS.get(name))
+               for name in differences)
 
 
-def _isolated_module(path, name, dependencies):
+def _isolated_module(path, name, dependencies, *, source_bytes=None):
     """Load unmodified audited source with local engine imports, never aliases.
 
     Keeping its qualified module in sys.modules supports dataclasses/deepcopy;
@@ -217,7 +293,7 @@ def _isolated_module(path, name, dependencies):
     module.__dict__['__builtins__'] = {**vars(builtins), '__import__': local_import}
     sys.modules[name] = module
     try:
-        executed = path.read_bytes()
+        executed = path.read_bytes() if source_bytes is None else source_bytes
         exec(compile(executed, str(path), 'exec'), module.__dict__)
         module.__dict__['_executed_source_sha256'] = _hash_bytes(executed)
     except BaseException:
@@ -277,9 +353,12 @@ def _engine(flags=None, model_path=None):
                 if node.body and isinstance(node.body[0], ast.Expr) and isinstance(node.body[0].value, ast.Constant) and isinstance(node.body[0].value.value, str):
                     node.body = node.body[1:]
                 return node
-        return ast.dump(Strip().visit(tree), include_attributes=False)
-    if not replay and scientific_module(calculation_path) != scientific_module(ENGINE/'PPRCalculator.py'):
-        raise ValueError('Calculation engine is not the supported EE-floor implementation')
+        return _portable_ast_dump(Strip().visit(tree))
+    if not replay:
+        recorded_ast = scientific_module(calculation_path)
+        if (recorded_ast != scientific_module(ENGINE/'PPRCalculator.py')
+                and _hash_bytes(recorded_ast.encode('utf-8')) not in {_EE_ONLY_UPGRADE_AST, _GE_ONLY_UPGRADE_AST}):
+            raise ValueError('Calculation engine is not the supported EE-floor implementation')
     module_key = (str(calculation_path), flags['calculation_engine_sha256'],
                   tuple((name, str(paths[name]), _hash_bytes(paths[name].read_bytes())) for name in ENGINE_FILES))
     prefix = '_sppr_calculation_'+_hash_bytes(repr(module_key).encode('utf-8'))
@@ -338,17 +417,26 @@ def _constructor(flags, model_path=None):
         raise ValueError('Audited constructor settings are required; stock loading is not permitted')
     defaults = _defaults(calculator.from_modeldata)
     if _calculation_engine_path(flags, model_path) is not None:
-        _engine(flags, model_path)[2].validate_ee_floor(supplied.get('use_ee_floor'), supplied.get('ee_floor'))
+        calculation = _engine(flags, model_path)[2]
+        calculation.validate_ee_floor(supplied.get('use_ee_floor'), supplied.get('ee_floor'))
         defaults.update(use_ee_floor=True, ee_floor=.1)
+        for name in ('use_ge_floor', 'ge_floor'):
+            defaults.pop(name, None)
+        defaults.update({name: value for name, value in _defaults(calculation.from_modeldata).items()
+                         if name in ('use_ge_floor', 'ge_floor')})
+    if 'use_ge_floor' in defaults:
+        # Omission in audited settings predates GE flooring. A fresh calculator
+        # or standalone export uses the constructor default instead.
+        defaults['use_ge_floor'] = False
     unknown = set(supplied) - set(defaults)
     if unknown:
         raise ValueError(f'Unknown audited constructor settings: {sorted(unknown)}')
     return {**defaults, **supplied}
 
 
-def method_settings(key, flags, model_path=None):
+def method_settings(key, flags, model_path=None, *, resolved_engine=None):
     """Resolve canonical variant settings while preserving audited detritus choices."""
-    exporter, _, calculator, thresholds = _engine(flags, model_path)
+    exporter, _, calculator, thresholds = resolved_engine or _engine(flags, model_path)
     if key not in exporter.SPEC_BY_KEY:
         raise KeyError(f'Unknown canonical SPPR method: {key}')
     source_resolved = exporter.SPEC_BY_KEY[key].source_resolved
@@ -412,6 +500,12 @@ def method_settings(key, flags, model_path=None):
                 'canonical exporter execution policy; no historical value inferred')
                 for name in ('n_samples','TE_error_percent','TE_error_cut_percent','seed')}
                 if key.startswith('MC_') else None)}
+
+
+def method_settings_inventory(keys, flags, model_path):
+    """Authenticate one immutable engine for the method settings of a single execution."""
+    engine = _engine(flags, model_path)
+    return {key: method_settings(key, flags, model_path, resolved_engine=engine) for key in keys}
 
 
 def _mask_kind(value):
@@ -508,12 +602,48 @@ def _runtime(model):
               'balance_BA_after_DC_normalization', 'use_ee_floor', 'ee_floor',
               'EE_before_floor', 'M0_before_floor', 'source_EE', 'source_M0',
               'external_mortality_export', 'ee_floor_ledger', 'ee_floor_info', '_ee_floor_base',
+              'ee_threshold', 'use_ge_floor', 'ge_floor', 'ge_floor_export', 'ge_floor_info', '_ge_floor_base',
               '_source_groups_before_completion', '_initialization_settings',
-              '_discard_returns', 'discard_returns_metadata')
+              '_discard_returns', 'discard_returns_metadata', 'seabird_groups',
+              'seabird_mortality_export', '_seabird_routing_base')
     return encode_lossless({k: getattr(model, k) for k in fields if hasattr(model, k)})
 
 
+def _baseline_flags(flags):
+    baseline = dict(flags)
+    policy = baseline.pop('runtime_policy')
+    for key in ('calculation_engine_upgrade', 'calculation_engine_sha256', 'calculation_engine_source'):
+        baseline.pop(key, None)
+    baseline.update(policy['baseline_engine'])
+    return baseline
+
+
+def _load_run_policy(model_path, flags):
+    """Replay the audited baseline before overriding the requested runtime assumptions."""
+    baseline = _baseline_flags(flags)
+    policy = flags['runtime_policy']
+    model, source, notices = _load(model_path, _constructor(baseline, model_path), baseline)
+    model.__class__ = _engine(flags, model_path)[2]
+    ee = (policy['use_ee_floor'], policy['ee_floor'], policy['ee_threshold'])
+    ge = (policy['use_ge_floor'], policy['ge_floor'])
+    model._configure_floors(ee, ge)
+    if (model.use_ge_floor, model.ge_floor) != ge or (
+            model.use_ee_floor, model.ee_floor, model.ee_threshold) != ee:
+        raise ValueError('Restored calculator did not realize the requested GE-first floor settings')
+    groups = policy['seabirds']
+    if any(model.seq2name.get(seq) != name for seq, name in groups):
+        raise ValueError('Documented seabird IDs do not match the completed runtime')
+    model.apply_seabird_mortality_routing([seq for seq, _ in groups])
+    if groups:
+        ids = [seq for seq, _ in groups]
+        np.testing.assert_equal(model._m0_to_detritus().loc[ids].to_numpy(), np.zeros(len(ids)))
+    notices.append('Explicit calculation policy applied to audited runtime: GE first, EE second, then seabird mortality routing.')
+    return model, source, notices
+
+
 def _load(model_path, constructor, flags=None):
+    if flags and 'runtime_policy' in flags:
+        return _load_run_policy(model_path, flags)
     replay = _validated_replay(flags, model_path)
     if replay and replay['mode'] == 'completed_runtime':
         from .audited_runtime import restore_runtime
@@ -527,13 +657,23 @@ def _load(model_path, constructor, flags=None):
             model = calculator.from_modeldata(source, **constructor)
         else:
             _, _, loader, _ = _audited_engine(flags, model_path)
-            options = {k:v for k,v in constructor.items() if k not in ('use_ee_floor','ee_floor')}
-            if 'use_ee_floor' in inspect.signature(loader.from_modeldata).parameters:
+            ge_options = {k: constructor[k] for k in ('use_ge_floor', 'ge_floor') if k in constructor}
+            options = {k:v for k,v in constructor.items()
+                       if k not in ('use_ee_floor', 'ee_floor', 'use_ge_floor', 'ge_floor')}
+            loader_parameters = inspect.signature(loader.from_modeldata).parameters
+            if 'use_ee_floor' in loader_parameters:
                 options.update(use_ee_floor=False, ee_floor=constructor['ee_floor'])
+            if 'use_ge_floor' in loader_parameters:
+                options['use_ge_floor'] = False
             model = loader.from_modeldata(source, **options)
             model.__class__ = calculator
             model._initialization_settings = copy.deepcopy(constructor)
-            model.apply_ee_floor(constructor['use_ee_floor'], constructor['ee_floor'])
+            if ge_options:
+                model._configure_floors(
+                    (constructor['use_ee_floor'], constructor['ee_floor'], constructor.get('ee_threshold', .1)),
+                    (ge_options['use_ge_floor'], ge_options['ge_floor']))
+            else:
+                model.apply_ee_floor(constructor['use_ee_floor'], constructor['ee_floor'])
     source_state = encode_lossless({'groups': source.groups_data, 'diet': source.DC,
                                     'detritus_fate': source.det_fate})
     return model, source_state, [f'{w.category.__name__}: {w.message}' for w in caught]
@@ -734,7 +874,7 @@ def compute_methods(model_path, flags, method_keys, evidence_dir, progress=print
     configuration_error = None
     try:
         constructor = _constructor(flags, model_path)
-        settings = {key: method_settings(key, flags, model_path) for key in keys}
+        settings = method_settings_inventory(keys, flags, model_path)
         executed_hashes = engine_identity(flags, model_path)
     except (TypeError, ValueError, OSError, ImportError, SyntaxError):
         constructor, configuration_error = None, _error()

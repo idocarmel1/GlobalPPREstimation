@@ -68,11 +68,16 @@ def validate_replay(flags, model_path):
     root = model_path.parent
     sources, hashes = flags.get('engine_sources'), flags.get('engine_source_hashes')
     if (not isinstance(sources, dict) or not isinstance(hashes, dict)
-            or set(sources) != set(ENGINE_FILES)
+            or set(sources) - set(ENGINE_FILES)
             or not set(ENGINE_FILES).issubset(hashes)):
-        raise ValueError('Audited replay requires all exact engine sources and hashes')
+        raise ValueError('Audited replay requires an exact hash for every engine dependency')
     for name in ENGINE_FILES:
-        _local_bytes(root, {'relative_path': sources[name], 'sha256': hashes[name]}, name)
+        if name in sources:
+            _local_bytes(root, {'relative_path': sources[name], 'sha256': hashes[name]}, name)
+        else:
+            from .method_coverage import ENGINE
+            if _sha((ENGINE / name).read_bytes()) != hashes[name]:
+                raise ValueError(f'Audited replay has no hash-matching source for {name}')
     if flags.get('calculation_engine_source') is not None:
         _local_bytes(root, {'relative_path': flags['calculation_engine_source'],
                            'sha256': flags.get('calculation_engine_sha256')}, 'calculation engine')
@@ -206,10 +211,38 @@ def _validate_state(state):
             raise ValueError(f'Completed runtime {label} axes disagree with groups')
     if set(diet.columns) != expected or not set(fate.columns).issubset(expected):
         raise ValueError('Completed runtime diet/fate axes disagree with groups')
-    for name in VECTORS:
+    vectors = VECTORS
+    ge_enabled = state.get('use_ge_floor') is True
+    if ge_enabled:
+        missing_ge = {'ge_floor', 'ge_floor_export', 'ge_floor_info'} - state.keys()
+        if missing_ge:
+            raise ValueError('Completed GE-floor runtime missing attributes: '+', '.join(sorted(missing_ge)))
+        floor = state['ge_floor']
+        if isinstance(floor, bool) or not isinstance(floor, (int, float)) or not 0 <= floor <= 1:
+            raise ValueError('Completed GE-floor runtime has an invalid threshold')
+        vectors += ('ge_floor_export',)
+        if 'external_mortality_export' in state:
+            vectors += ('external_mortality_export',)
+    for name in vectors:
         vector = state[name]
         if not isinstance(vector, pd.Series) or not vector.index.is_unique or set(vector.index) != expected:
             raise ValueError(f'Completed runtime {name} axes disagree with groups')
+    if ge_enabled:
+        ge_export = state['ge_floor_export']
+        contribution = ge_export.to_numpy(dtype=float, na_value=np.nan)
+        if not np.isfinite(contribution).all() or (contribution < 0).any():
+            raise ValueError('Completed GE-floor runtime has an invalid export contribution')
+        combined = state.get('external_mortality_export')
+        if (contribution > 0).any():
+            if combined is None:
+                raise ValueError('Completed GE-floor runtime missing the combined external export')
+            baseline = state.get('_ge_floor_base')
+            if not isinstance(baseline, dict) or not baseline:
+                raise ValueError('Completed GE-floor runtime missing the pre-GE baseline')
+        if combined is not None:
+            total = combined.reindex(ge_export.index).to_numpy(dtype=float, na_value=np.nan)
+            if not np.isfinite(total).all() or (total < contribution).any():
+                raise ValueError('Completed GE-floor runtime has an inconsistent combined external export')
     names = groups['group_name'].to_dict()
     if (state['seq2name'] != names or len(set(names.values())) != len(names)
             or state['name2seq'] != {name: seq for seq, name in names.items()}):
@@ -232,12 +265,15 @@ def restore_runtime(calculator, flags, model_path):
         if not isinstance(payload, dict) or key not in payload:
             raise ValueError(f'Completed runtime key is missing: {key}')
         payload = payload[key]
+    ancillary = {'_model', 'balanced_model', 'n_balance_runs', 'is_balanced', 'detritus_resolution_info'}
     omitted = []
     if isinstance(payload, dict) and payload.get('type') == 'dict':
         items = payload.get('items', [])
-        ancillary = {'_model', 'balanced_model', 'n_balance_runs', 'is_balanced', 'detritus_resolution_info'}
         omitted = [key for key, _ in items if key in ancillary]
         payload = {**payload, 'items': [[key, value] for key, value in items if key not in ancillary]}
+    elif isinstance(payload, dict) and 'type' not in payload:
+        omitted = [key for key in payload if key in ancillary]
+        payload = {key: value for key, value in payload.items() if key not in ancillary}
     state = _validate_state(decode_lossless(payload))
     # Do not accept state that could overwrite behavior on the pinned class.
     if any(name.startswith('__') or callable(getattr(calculator, name, None)) for name in state):
@@ -253,6 +289,8 @@ def restore_runtime(calculator, flags, model_path):
     initialization = state.get('_initialization_settings', {})
     if not isinstance(initialization, dict):
         raise ValueError('Completed runtime initialization settings are malformed')
+    if constructor.get('use_ge_floor') is True and state.get('use_ge_floor') is not True:
+        raise ValueError('Completed runtime has no recorded enabled GE-floor state')
     for key, value in constructor.items():
         recorded = initialization.get(key, state.get(key))
         if (key in initialization or key in state) and recorded != value:

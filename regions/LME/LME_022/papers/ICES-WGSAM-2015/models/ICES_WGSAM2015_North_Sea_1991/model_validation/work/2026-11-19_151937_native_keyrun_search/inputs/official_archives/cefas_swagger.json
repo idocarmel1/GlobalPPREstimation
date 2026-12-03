@@ -1,0 +1,5977 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "Cefas Data Portal API",
+    "description": "<p>API for handling the complete dataset and data life-cycle through the Cefas Data Portal.</p><p><a href=\"https://data.cefas.co.uk\">Cefas Data Portal</a> &nbsp; &nbsp; <a href=\"https://www.cefas.co.uk/data-and-publications/cefas-data-hub-terms-and-conditions/\">Terms and Conditions</a> &nbsp; &nbsp; <a href=\"https://www.cefas.co.uk/about-us/policies-plans-reports-and-quality/policies/cookies-policy/\">Cookies Policy</a></p>",
+    "contact": {
+      "name": "Cefas Data Manager",
+      "email": "datamanager@cefas.co.uk"
+    }
+  },
+  "paths": {
+    "/api/autosuggest/vocabularies": {
+      "get": {
+        "tags": [
+          "AutoSuggest"
+        ],
+        "summary": "Obtain a list of vocabulary names that match the criteria",
+        "operationId": "SuggestVocabularies",
+        "produces": [
+          "application/json",
+          "application/xml"
+        ],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "match",
+            "description": "",
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ok"
+          }
+        }
+      }
+    },
+    "/api/BlackList": {
+      "get": {
+        "tags": [
+          "BlackList"
+        ],
+        "summary": "Get list of blacklisted IP addresses for action log",
+        "operationId": "BlacklistGet",
+        "produces": [
+          "application/json",
+          "application/xml"
+        ],
+        "responses": {
+          "200": {
+            "description": "Ok"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "BlackList"
+        ],
+        "summary": "Update list of blacklisted IP addresses for action log",
+        "operationId": "BlacklistUpdate",
+        "consumes": [
+          "application/json",
+          "text/json",
+          "application/*+json",
+          "application/xml",
+          "text/xml",
+          "application/*+xml"
+        ],
+        "produces": [
+          "application/json",
+          "application/xml"
+        ],
+        "parameters": [
+          {
+            "in": "body",
+            "name": "body",
+            "description": "",
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/MDRCloudServices.DataLayer.Models.Tables.BlackListIpAddresses"
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ok"
+          }
+        }
+      }
+    },
+    "/api/BlackList/google": {
+      "post": {
+        "tags": [
+          "BlackList"
+        ],
+        "summary": "Update blacklist for GoogleBot from the Google developer website",
+        "operationId": "BlacklistUpdateGoogle",
+        "produces": [
+          "application/json",
+          "application/xml"
+        ],
+        "responses": {
+          "200": {
+            "description": "Ok"
+          }
+        }
+      }
+    },
+    "/api/BlackList/bing": {
+      "post": {
+        "tags": [
+          "BlackList"
+        ],
+        "summary": "Update blacklist for BingBot from Bing website",
+        "operationId": "BlacklistUpdateBing",
+        "produces": [
+          "application/json",
+          "application/xml"
+        ],
+        "responses": {
+          "200": {
+            "description": "Ok"
+          }
+        }
+      }
+    },
+    "/api/data.json": {
+      "get": {
+        "tags": [
+          "DataJson"
+        ],
+        "operationId": "GetDataJson",
+        "produces": [
+          "application/json",
+          "application/xml"
+        ],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "page",
+            "type": "integer",
+            "format": "int32",
+            "default": 1
+          },
+          {
+            "in": "query",
+            "name": "pageSize",
+            "type": "integer",
+            "format": "int32",
+            "default": 100
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ok"
+          }
+        }
+      }
+    },
+    "/api/empty": {
+      "get": {
+        "tags": [
+          "Empty"
+        ],
+        "summary": "This is a dummy endpoint.",
+        "description": "This is a dummy endpoint.",
+        "operationId": "DummyEndpoint",
+        "produces": [
+          "application/json",
+          "application/xml"
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "200": {
+            "description": "Ok"
+          }
+        }
+      }
+    },
+    "/api/error": {
+      "get": {
+        "tags": [
+          "Empty"
+        ],
+        "summary": "This is a dummy error endpoint.",
+        "description": "This is a dummy error endpoint.",
+        "operationId": "DummyErrorEndpoint",
+        "produces": [
+          "application/json",
+          "application/xml"
+        ],
+        "responses": {
+          "500": {
+            "description": "Internal Server Error"
+          },
+          "200": {
+            "description": "Ok"
+          }
+        }
+      }
+    },
+    "/api/endpoints": {
+      "get": {
+        "tags": [
+          "Endpoints"
+        ],
+        "summary": "Provides the endpoints for system-wide operations that the user is entitled to use.",
+        "description": "This call can be used to populate a list of system functions which are appropriate for the current user.\r\n\r\n            Issuing a GET to any of the resulting URLs will give either information responses or resources to manipulate.",
+        "operationId": "Endpoints",
+        "produces": [
+          "application/json",
+          "application/xml"
+        ],
+        "responses": {
+          "200": {
+            "description": "Ok"
+          }
+        }
+      }
+    },
+    "/api/explore/{startsWith}": {
+      "get": {
+        "tags": [
+          "Explore"
+        ],
+        "summary": "Get list of blacklisted IP addresses for action log",
+        "operationId": "ExploreGet",
+        "produces": [
+          "application/json",
+          "application/xml"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "startsWith",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ok"
+          }
+        }
+      }
+    },
+    "/api/export/{id}": {
+      "get": {
+        "tags": [
+          "Export"
+        ],
+        "summary": "Performs a download of a recordset",
+        "operationId": "DownloadById",
+        "produces": [
+          "application/json",
+          "application/xml"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "description": "The Recordset to Download",
+            "required": true,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "in": "query",
+            "name": "format",
+            "description": "The format in which the download should be provided. If this parameter is omitted, CSV is assumed.",
+            "type": "string",
+            "default": "CSV"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ok"
+          }
+        }
+      }
+    },
+    "/api/feedback": {
+      "get": {
+        "tags": [
+          "Feedback"
+        ],
+        "operationId": "FeedbackGet",
+        "produces": [
+          "application/json",
+          "application/xml"
+        ],
+        "responses": {
+          "200": {
+            "description": "Ok"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Feedback"
+        ],
+        "operationId": "FeedbackSend",
+        "consumes": [
+          "application/json",
+          "text/json",
+          "application/*+json",
+          "application/xml",
+          "text/xml",
+          "application/*+xml"
+        ],
+        "produces": [
+          "application/json",
+          "application/xml"
+        ],
+        "parameters": [
+          {
+            "in": "body",
+            "name": "body",
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/MDRCloudServices.Services.Models.FeedbackAnswer"
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ok"
+          }
+        }
+      }
+    },
+    "/api/fieldtypes": {
+      "get": {
+        "tags": [
+          "Field Types"
+        ],
+        "summary": "Returns all of the field types which are recognised by the system.",
+        "operationId": "GetAllFieldTypes",
+        "produces": [
+          "application/json",
+          "application/xml"
+        ],
+        "responses": {
+          "200": {
+            "description": "Ok"
+          }
+        }
+      }
+    },
+    "/api/fieldtypes/{id}": {
+      "get": {
+        "tags": [
+          "Field Types"
+        ],
+        "summary": "Returns the details of a single field type",
+        "operationId": "GetOneFieldType",
+        "produces": [
+          "application/json",
+          "application/xml"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "description": "The field type to return",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ok"
+          }
+        }
+      }
+    },
+    "/api/recordsets/{recordsetId}/fields": {
+      "get": {
+        "tags": [
+          "Fields"
+        ],
+        "summary": "Returns the Fields associated with the recordset",
+        "operationId": "RecordsetGetFields",
+        "produces": [
+          "application/json",
+          "application/xml"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "recordsetId",
+            "description": "The recordset to return filters for.",
+            "required": true,
+            "type": "integer",
+            "format": "int32"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ok"
+          }
+        }
+      }
+    },
+    "/api/recordsets/{recordsetid}/filters": {
+      "get": {
+        "tags": [
+          "Filters"
+        ],
+        "summary": "Returns filters for the specified recordset.",
+        "operationId": "GetFiltersForRecordset",
+        "produces": [
+          "application/json",
+          "application/xml"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "recordsetid",
+            "description": "The recordset to return filters for",
+            "required": true,
+            "type": "integer",
+            "format": "int32"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ok"
+          }
+        }
+      }
+    },
+    "/api/filtertypes": {
+      "get": {
+        "tags": [
+          "Filters"
+        ],
+        "summary": "Returns filter types which are recognised by the system.",
+        "produces": [
+          "application/json",
+          "application/xml"
+        ],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "fieldType",
+            "description": "If specified, only those filter types which apply to the selected field are returned.",
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ok"
+          }
+        }
+      }
+    },
+    "/api/grids": {
+      "get": {
+        "tags": [
+          "Grids"
+        ],
+        "summary": "Returns the grid squares that a specified area overlaps",
+        "description": "The parameters should be expressed in degrees between -180 and 180 East/West and -90 and 90 North/South\r\n            \r\n If the outer parameter is outside this range it will be clipped to it.\r\n            \r\n Specifying a north coordinate which is less than the south coordinate is an error\r\n            \r\n Specifying an east coordinate which is less than the west coordinate is an error",
+        "operationId": "GetGrids",
+        "produces": [
+          "application/json",
+          "application/xml"
+        ],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "north",
+            "description": "The Northern Bound of the area",
+            "type": "number",
+            "format": "double"
+          },
+          {
+            "in": "query",
+            "name": "south",
+            "description": "The Southern Bound of the area",
+            "type": "number",
+            "format": "double"
+          },
+          {
+            "in": "query",
+            "name": "east",
+            "description": "The Eastern Bound of the area",
+            "type": "number",
+            "format": "double"
+          },
+          {
+            "in": "query",
+            "name": "west",
+            "description": "The Western Bound of the area",
+            "type": "number",
+            "format": "double"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ok"
+          }
+        }
+      }
+    },
+    "/api/grids/all": {
+      "get": {
+        "tags": [
+          "Grids"
+        ],
+        "operationId": "GetGridsAll",
+        "produces": [
+          "application/json",
+          "application/xml"
+        ],
+        "responses": {
+          "200": {
+            "description": "Ok"
+          }
+        }
+      }
+    },
+    "/api/historic/holding/{id}": {
+      "get": {
+        "tags": [
+          "Historic Holdings and Recordsets"
+        ],
+        "operationId": "HistoricDeletedHoldingById",
+        "produces": [
+          "application/json",
+          "application/xml"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "type": "integer",
+            "format": "int32"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ok"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Historic Holdings and Recordsets"
+        ],
+        "operationId": "DeleteDeletedHolding",
+        "produces": [
+          "application/json",
+          "application/xml"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "type": "integer",
+            "format": "int32"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ok"
+          }
+        }
+      }
+    },
+    "/api/historic/recordset/{id}": {
+      "get": {
+        "tags": [
+          "Historic Holdings and Recordsets"
+        ],
+        "operationId": "HistoricRecordsetById",
+        "produces": [
+          "application/json",
+          "application/xml"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "type": "integer",
+            "format": "int32"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ok"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Historic Holdings and Recordsets"
+        ],
+        "operationId": "DeleteHistoricRecordset",
+        "produces": [
+          "application/json",
+          "application/xml"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "type": "integer",
+            "format": "int32"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ok"
+          }
+        }
+      }
+    },
+    "/api/historic/holdings": {
+      "get": {
+        "tags": [
+          "Historic Holdings and Recordsets"
+        ],
+        "operationId": "HistoricDeletedHoldings",
+        "produces": [
+          "application/json",
+          "application/xml"
+        ],
+        "responses": {
+          "200": {
+            "description": "Ok"
+          }
+        }
+      }
+    },
+    "/api/historic/recordsets": {
+      "get": {
+        "tags": [
+          "Historic Holdings and Recordsets"
+        ],
+        "operationId": "HistoricRecordsets",
+        "produces": [
+          "application/json",
+          "application/xml"
+        ],
+        "responses": {
+          "200": {
+            "description": "Ok"
+          }
+        }
+      }
+    },
+    "/api/historic/holding": {
+      "put": {
+        "tags": [
+          "Historic Holdings and Recordsets"
+        ],
+        "operationId": "UpdateDeletedHolding",
+        "consumes": [
+          "application/json",
+          "text/json",
+          "application/*+json",
+          "application/xml",
+          "text/xml",
+          "application/*+xml"
+        ],
+        "produces": [
+          "application/json",
+          "application/xml"
+        ],
+        "parameters": [
+          {
+            "in": "body",
+            "name": "body",
+            "schema": {
+              "$ref": "#/definitions/MDRCloudServices.DataLayer.Models.Tables.HistoricDeletedHolding"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ok"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Historic Holdings and Recordsets"
+        ],
+        "operationId": "InsertDeletedHolding",
+        "consumes": [
+          "application/json",
+          "text/json",
+          "application/*+json",
+          "application/xml",
+          "text/xml",
+          "application/*+xml"
+        ],
+        "produces": [
+          "application/json",
+          "application/xml"
+        ],
+        "parameters": [
+          {
+            "in": "body",
+            "name": "body",
+            "schema": {
+              "$ref": "#/definitions/MDRCloudServices.DataLayer.Models.Tables.HistoricDeletedHolding"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ok"
+          }
+        }
+      }
+    },
+    "/api/historic/recordset": {
+      "put": {
+        "tags": [
+          "Historic Holdings and Recordsets"
+        ],
+        "operationId": "UpdateHistoricRecordset",
+        "consumes": [
+          "application/json",
+          "text/json",
+          "application/*+json",
+          "application/xml",
+          "text/xml",
+          "application/*+xml"
+        ],
+        "produces": [
+          "application/json",
+          "application/xml"
+        ],
+        "parameters": [
+          {
+            "in": "body",
+            "name": "body",
+            "schema": {
+              "$ref": "#/definitions/MDRCloudServices.DataLayer.Models.Tables.HistoricDeletedRecordsets"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ok"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Historic Holdings and Recordsets"
+        ],
+        "operationId": "UpdateHistoricRecordset",
+        "consumes": [
+          "application/json",
+          "text/json",
+          "application/*+json",
+          "application/xml",
+          "text/xml",
+          "application/*+xml"
+        ],
+        "produces": [
+          "application/json",
+          "application/xml"
+        ],
+        "parameters": [
+          {
+            "in": "body",
+            "name": "body",
+            "schema": {
+              "$ref": "#/definitions/MDRCloudServices.DataLayer.Models.Tables.HistoricDeletedRecordsets"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ok"
+          }
+        }
+      }
+    },
+    "/api/holdingtypes": {
+      "get": {
+        "tags": [
+          "Holding Types"
+        ],
+        "summary": "Returns all of the holding types in the system.",
+        "description": "The information returned for each holding type is the same as when that holding type is selected individually with editmode=true",
+        "operationId": "HoldingTypeGet",
+        "produces": [
+          "application/json",
+          "application/xml"
+        ],
+        "responses": {
+          "200": {
+            "description": "Ok"
+          }
+        }
+      }
+    },
+    "/api/holdingtypes/{id}": {
+      "get": {
+        "tags": [
+          "Holding Types"
+        ],
+        "summary": "Returns a single holding type",
+        "description": "The amount of detail returned for the holding type varies depending on the value of editmode.",
+        "operationId": "GetHoldingType",
+        "produces": [
+          "application/json",
+          "application/xml"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "description": "The holding type to retrieve",
+            "required": true,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "in": "query",
+            "name": "editmode",
+            "description": "True to include additional properties which are useful when editing a holding of this type, if not specified, False is assumed.",
+            "type": "boolean",
+            "default": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ok"
+          }
+        }
+      }
+    },
+    "/api/holdings/{id}/recordsets": {
+      "get": {
+        "tags": [
+          "Holdings"
+        ],
+        "summary": "Returns a list of the recordsets attached to the specified holding",
+        "operationId": "GetHoldingRecordsets",
+        "produces": [
+          "application/json",
+          "application/xml"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "description": "The holding to list recordsets for",
+            "required": true,
+            "type": "integer",
+            "format": "int32"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ok"
+          }
+        }
+      }
+    },
+    "/api/holdings": {
+      "get": {
+        "tags": [
+          "Holdings"
+        ],
+        "summary": "Returns a page of holdings recognised by the system",
+        "description": "There are multiple possible parameters to this call, but only some of them may be used at any time.\r\n\r\n When no parameters are specified, every holding in the system is returned.\r\n\r\n Searchterm and keyword behave independently, matches to either will cause a holding to be returned.\r\n\r\n If Searchterm is not specified then searchproperty will be ignored.\r\n\r\n If the keyword parameter is exactly the string \"{searchterm}\" then the searchterm is used to find\r\n\r\n matching keywords and matches to the keyword will be returned also\r\n\r\n and the FIRST matching keyword is used to identify holdings.\r\n\r\n Additionally, not more than one of the geographic options (gridid, region or the pair of regionclass and classitem) may be defined.\r\n\r\n If GridId is specified then region and regionclass/classitem will be ignored.\r\n\r\n If region is specified then regionclass/classitem willl be ignored\r\n\r\n If regionclass is specified, then the classitem must be specified also.\r\n\r\n Note that, as of this release, regionclass and classitem do not have any effect on the result set.",
+        "operationId": "GetPagedHoldings",
+        "produces": [
+          "application/json",
+          "application/xml"
+        ],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "page",
+            "description": "The page number of the results to return",
+            "type": "integer",
+            "format": "int32",
+            "default": 1
+          },
+          {
+            "in": "query",
+            "name": "resultsPerPage",
+            "description": "The number of results to show on each page",
+            "type": "integer",
+            "format": "int32",
+            "default": 10
+          },
+          {
+            "in": "query",
+            "name": "searchterm",
+            "description": "The word(s) that needs to appear in the holding for it to be included in the set of results.",
+            "type": "string"
+          },
+          {
+            "in": "query",
+            "name": "keyword",
+            "description": "The keyword(s) that needs to appear in one of the holdings properties in order for that holding to be included in the set of results. Multiple keywords can be entered separated by whitespace",
+            "type": "string"
+          },
+          {
+            "in": "query",
+            "name": "gridid",
+            "description": "The Grid Cell which holdings must be in to be returned",
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "in": "query",
+            "name": "region",
+            "description": "A WKT representation of the area that a search should be conducted within.",
+            "type": "string"
+          },
+          {
+            "in": "query",
+            "name": "regionclass",
+            "description": "The type of region that should be searched for.",
+            "type": "string"
+          },
+          {
+            "in": "query",
+            "name": "classitem",
+            "description": "The object within the region class that search should be conducted on",
+            "type": "string"
+          },
+          {
+            "in": "query",
+            "name": "searchproperty",
+            "description": "If Specified, the property on which a search should be performed, if not specified, then all properties are searched",
+            "type": "string"
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "description": "If specified, filter the results based on the status of the holding",
+            "type": "string"
+          },
+          {
+            "in": "query",
+            "name": "parent",
+            "description": "Optionally limit the search results to holdings below the specified parent",
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "in": "query",
+            "name": "datefield",
+            "description": "Optionally limit the search results to a specific date range based on the specific field",
+            "type": "string"
+          },
+          {
+            "in": "query",
+            "name": "start",
+            "description": "If the date field is set, limit to records on or after this date.",
+            "type": "string"
+          },
+          {
+            "in": "query",
+            "name": "end",
+            "description": "If the date field is set, limit to records on or before this date.",
+            "type": "string"
+          },
+          {
+            "in": "query",
+            "name": "types",
+            "description": "If specified, filter the results based on the holding type. Multiple types can be entered separated by whitespace",
+            "type": "string"
+          },
+          {
+            "in": "query",
+            "name": "enableThesaurus",
+            "description": "If true, search on a list of expansions or replacements for the search terms based on matches in the thesaurus",
+            "type": "boolean",
+            "default": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ok"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Holdings"
+        ],
+        "summary": "Returns a page of holdings recognised by the system",
+        "description": "There are multiple possible parameters to this call, but only some of them may be used at any time.\r\n\r\n When no parameters are specified, every holding in the system is returned.\r\n\r\n Searchterm and keyword behave independently, matches to either will cause a holding to be returned.\r\n\r\n If Searchterm is not specified then searchproperty will be ignored.\r\n\r\n If the keyword parameter is exactly the string \"{searchterm}\" then the searchterm is used to find\r\n\r\n matching keywords and matches to the keyword will be returned also\r\n\r\n and the FIRST matching keyword is used to identify holdings.\r\n\r\n Additionally, not more than one of the geographic options (gridid, region or the pair of regionclass and classitem) may be defined.\r\n\r\n If GridId is specified then region and regionclass/classitem will be ignored.\r\n\r\n If region is specified then regionclass/classitem willl be ignored\r\n\r\n If regionclass is specified, then the classitem must be specified also.\r\n\r\n Note that, as of this release, regionclass and classitem do not have any effect on the result set.",
+        "operationId": "GetPagedHoldings",
+        "produces": [
+          "application/json",
+          "application/xml"
+        ],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "page",
+            "description": "The page number of the results to return",
+            "type": "integer",
+            "format": "int32",
+            "default": 1
+          },
+          {
+            "in": "query",
+            "name": "resultsPerPage",
+            "description": "The number of results to show on each page",
+            "type": "integer",
+            "format": "int32",
+            "default": 10
+          },
+          {
+            "in": "query",
+            "name": "searchterm",
+            "description": "The word(s) that needs to appear in the holding for it to be included in the set of results.",
+            "type": "string"
+          },
+          {
+            "in": "query",
+            "name": "keyword",
+            "description": "The keyword(s) that needs to appear in one of the holdings properties in order for that holding to be included in the set of results. Multiple keywords can be entered separated by whitespace",
+            "type": "string"
+          },
+          {
+            "in": "query",
+            "name": "gridid",
+            "description": "The Grid Cell which holdings must be in to be returned",
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "in": "query",
+            "name": "region",
+            "description": "A WKT representation of the area that a search should be conducted within.",
+            "type": "string"
+          },
+          {
+            "in": "query",
+            "name": "regionclass",
+            "description": "The type of region that should be searched for.",
+            "type": "string"
+          },
+          {
+            "in": "query",
+            "name": "classitem",
+            "description": "The object within the region class that search should be conducted on",
+            "type": "string"
+          },
+          {
+            "in": "query",
+            "name": "searchproperty",
+            "description": "If Specified, the property on which a search should be performed, if not specified, then all properties are searched",
+            "type": "string"
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "description": "If specified, filter the results based on the status of the holding",
+            "type": "string"
+          },
+          {
+            "in": "query",
+            "name": "parent",
+            "description": "Optionally limit the search results to holdings below the specified parent",
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "in": "query",
+            "name": "datefield",
+            "description": "Optionally limit the search results to a specific date range based on the specific field",
+            "type": "string"
+          },
+          {
+            "in": "query",
+            "name": "start",
+            "description": "If the date field is set, limit to records on or after this date.",
+            "type": "string"
+          },
+          {
+            "in": "query",
+            "name": "end",
+            "description": "If the date field is set, limit to records on or before this date.",
+            "type": "string"
+          },
+          {
+            "in": "query",
+            "name": "types",
+            "description": "If specified, filter the results based on the holding type. Multiple types can be entered separated by whitespace",
+            "type": "string"
+          },
+          {
+            "in": "query",
+            "name": "enableThesaurus",
+            "description": "If true, search on a list of expansions or replacements for the search terms based on matches in the thesaurus",
+            "type": "boolean",
+            "default": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ok"
+          }
+        }
+      }
+    },
+    "/api/holdings/{id}": {
+      "get": {
+        "tags": [
+          "Holdings"
+        ],
+        "summary": "Returns a single holding.",
+        "description": "Specifying a date causes the properties (and their values), the holding status and the extent to be returned at the date specified. \r\n\r\nThe parent/child relationships are not versioned, and the current state is returned, as is the current list of associated recordsets.",
+        "operationId": "GetById",
+        "produces": [
+          "application/json",
+          "application/xml"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "description": "The Holding Id to return",
+            "required": true,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "in": "query",
+            "name": "date",
+            "description": "If specified, returns the holding as it was at that date, if unspecified returns the current state of the holding.",
+            "type": "string",
+            "format": "date-time"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ok"
+          }
+        }
+      }
+    },
+    "/api/holdings/{id}/title": {
+      "get": {
+        "tags": [
+          "Holdings"
+        ],
+        "summary": "Returns the current title of the specified holding",
+        "operationId": "GetTitle",
+        "produces": [
+          "application/json",
+          "application/xml"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "description": "The Holding Id to return",
+            "required": true,
+            "type": "integer",
+            "format": "int32"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ok"
+          }
+        }
+      }
+    },
+    "/api/holdings/{id}/siblings": {
+      "get": {
+        "tags": [
+          "Holdings"
+        ],
+        "summary": "Returns a list of sibling holdings that share a common parent holding to the given holding",
+        "operationId": "GetHoldingSiblings",
+        "produces": [
+          "application/json",
+          "application/xml"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "description": "The id of the holding to find siblings of",
+            "required": true,
+            "type": "integer",
+            "format": "int32"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ok"
+          }
+        }
+      }
+    },
+    "/api/holdings/medin/{medinId}": {
+      "get": {
+        "tags": [
+          "Holdings"
+        ],
+        "summary": "Returns the holding Id for the given Medin Id",
+        "description": "Returns -1 if the user doesn't have access to the holding or the holding doesn't exist",
+        "operationId": "GetHoldingIdFromMedinId",
+        "produces": [
+          "application/json",
+          "application/xml"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "medinId",
+            "description": "",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ok"
+          }
+        }
+      }
+    },
+    "/api/holdings/recordset/{recordsetId}": {
+      "get": {
+        "tags": [
+          "Holdings"
+        ],
+        "summary": "Returns the holding Id for the given Recordset Id",
+        "description": "Returns -1 if the user doesn't have access to the holding or the holding doesn't exist",
+        "operationId": "GetHoldingIdFromRecordsetId",
+        "produces": [
+          "application/json",
+          "application/xml"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "recordsetId",
+            "description": "",
+            "required": true,
+            "type": "integer",
+            "format": "int32"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ok"
+          }
+        }
+      }
+    },
+    "/api/keywords": {
+      "get": {
+        "tags": [
+          "Keywords"
+        ],
+        "summary": "Returns number of holdings which use each keyword.",
+        "description": "The results are sorted in descending order of the number of holdings using each keyword.",
+        "operationId": "GetKeywords",
+        "produces": [
+          "application/json",
+          "application/xml"
+        ],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "includeall",
+            "description": "If set to true, includes keywords from all of the vocabularies, if false then only the vocabularies that are searchable. Defaults to false.",
+            "type": "boolean",
+            "default": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ok"
+          }
+        }
+      }
+    },
+    "/api/keywords/{id}": {
+      "get": {
+        "tags": [
+          "Keywords"
+        ],
+        "summary": "Returns the details of an individual keyword.",
+        "description": "This call may be used to acquire a more friendly display name for a keyword.",
+        "operationId": "GetKeyword",
+        "produces": [
+          "application/json",
+          "application/xml"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "description": "",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ok"
+          }
+        }
+      }
+    },
+    "/api/licences": {
+      "get": {
+        "tags": [
+          "Licences"
+        ],
+        "summary": "Gets the list of licences that can be assigned to recordsets",
+        "operationId": "Licences",
+        "produces": [
+          "application/json",
+          "application/xml"
+        ],
+        "responses": {
+          "200": {
+            "description": "Ok"
+          }
+        }
+      }
+    },
+    "/api/licences/usage": {
+      "get": {
+        "tags": [
+          "Licences"
+        ],
+        "summary": "Gets the list of licences and how many recordsets use the licence",
+        "operationId": "LicenceUsage",
+        "produces": [
+          "application/json",
+          "application/xml"
+        ],
+        "responses": {
+          "200": {
+            "description": "Ok"
+          }
+        }
+      }
+    },
+    "/api/locations": {
+      "get": {
+        "tags": [
+          "Locations"
+        ],
+        "summary": "Returns the list of locations recognised by the system",
+        "description": "The connection details are deliberately set to null in the response.",
+        "operationId": "LocationGet",
+        "produces": [
+          "application/json",
+          "application/xml"
+        ],
+        "responses": {
+          "200": {
+            "description": "Ok"
+          }
+        }
+      }
+    },
+    "/api/locations/{id}": {
+      "get": {
+        "tags": [
+          "Locations"
+        ],
+        "summary": "Determines whether a given location exists",
+        "operationId": "LocationGetById",
+        "produces": [
+          "application/json",
+          "application/xml"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "description": "The location to test the existence of",
+            "required": true,
+            "type": "integer",
+            "format": "int32"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ok"
+          }
+        }
+      }
+    },
+    "/api/recordsets/{id}/map": {
+      "get": {
+        "tags": [
+          "Map"
+        ],
+        "summary": "Returns WMS for a given recordset",
+        "operationId": "MapGetWms",
+        "produces": [
+          "application/json",
+          "application/xml"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "description": "",
+            "required": true,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "in": "query",
+            "name": "width",
+            "description": "",
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "in": "query",
+            "name": "height",
+            "description": "",
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "in": "query",
+            "name": "bbox",
+            "description": "",
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ok"
+          }
+        }
+      }
+    },
+    "/api/holdings/{id}/map": {
+      "get": {
+        "tags": [
+          "Map"
+        ],
+        "summary": "Returns the holding map",
+        "operationId": "HoldingGetMap",
+        "produces": [
+          "application/json",
+          "application/xml"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "description": "",
+            "required": true,
+            "type": "integer",
+            "format": "int32"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ok"
+          }
+        }
+      }
+    },
+    "/api/map/{id}/shapeFile": {
+      "get": {
+        "tags": [
+          "Map"
+        ],
+        "operationId": "MapGetShapefile",
+        "produces": [
+          "application/json",
+          "application/xml"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "type": "integer",
+            "format": "int32"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ok"
+          }
+        }
+      }
+    },
+    "/api/map/{id}/geojson": {
+      "get": {
+        "tags": [
+          "Map"
+        ],
+        "operationId": "MapGetGeoJson",
+        "produces": [
+          "application/json",
+          "application/xml"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "type": "integer",
+            "format": "int32"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ok"
+          }
+        }
+      }
+    },
+    "/api/map/features": {
+      "post": {
+        "tags": [
+          "Map"
+        ],
+        "operationId": "FeaturesAtPoint",
+        "consumes": [
+          "application/json",
+          "text/json",
+          "application/*+json",
+          "application/xml",
+          "text/xml",
+          "application/*+xml"
+        ],
+        "produces": [
+          "application/json",
+          "application/xml"
+        ],
+        "parameters": [
+          {
+            "in": "body",
+            "name": "body",
+            "schema": {
+              "$ref": "#/definitions/MDRCloudServices.Services.Handlers.Recordsets.GetFeaturesAtPointQuery"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ok"
+          }
+        }
+      }
+    },
+    "/api/mapoverlays": {
+      "get": {
+        "tags": [
+          "Map Overlays"
+        ],
+        "summary": "Gets a list of map overlays to use in the viewer.",
+        "operationId": "MapOverlaysGet",
+        "produces": [
+          "application/json",
+          "application/xml"
+        ],
+        "responses": {
+          "200": {
+            "description": "Ok"
+          }
+        }
+      }
+    },
+    "/api/dateproperties": {
+      "get": {
+        "tags": [
+          "Property"
+        ],
+        "summary": "Gets a list of all date properties",
+        "operationId": "GetdateProperties",
+        "produces": [
+          "application/json",
+          "application/xml"
+        ],
+        "responses": {
+          "200": {
+            "description": "Ok"
+          }
+        }
+      }
+    },
+    "/api/properties": {
+      "get": {
+        "tags": [
+          "Property"
+        ],
+        "summary": "Gets a list of all properties",
+        "operationId": "GetAllProperties",
+        "produces": [
+          "application/json",
+          "application/xml"
+        ],
+        "responses": {
+          "200": {
+            "description": "Ok"
+          }
+        }
+      }
+    },
+    "/api/properties/{shortname}": {
+      "get": {
+        "tags": [
+          "Property"
+        ],
+        "summary": "Get property by short name",
+        "operationId": "GetOneProperty",
+        "produces": [
+          "application/json",
+          "application/xml"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "shortname",
+            "description": "The short name of the property to find",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ok"
+          }
+        }
+      }
+    },
+    "/api/recordsets/{id}/data/{keyvalue}": {
+      "get": {
+        "tags": [
+          "Recordsets"
+        ],
+        "summary": "Returns a single record from a recordset which matches the key value",
+        "description": "When called against a binary recordset this returns the binary object as an http attachment\r\n\r\n\r\nWhen called against a tabular recordset the object that is returned is dynamically typed using the field definitions for the recordset.",
+        "operationId": "DataByKey",
+        "produces": [
+          "application/json",
+          "application/xml"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "description": "The recordset to acquire a record from.",
+            "required": true,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "in": "path",
+            "name": "keyvalue",
+            "description": "The value of the key for the desired record",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ok"
+          }
+        }
+      }
+    },
+    "/api/recordsets/{id}/data": {
+      "get": {
+        "tags": [
+          "Recordsets"
+        ],
+        "summary": "Returns a single page of records from a recordset.",
+        "description": "The records which are returned as a result of this call are paged. \r\n\r\nThe page numbering starts at 1 and is affected by filters that are applied to the recordset. \r\n\r\nEach page of the response will contain {resultsPerPage} results, except for the final page which may be shorter. \r\n\r\nThe Fields objects defines the properties returned for each record as well as the sort order for the records. \r\n\r\nWhen used internally, the user must have VIEW permission or better for the holding that the recordset is attached to in order to make this call",
+        "operationId": "DataForRecordset",
+        "produces": [
+          "application/json",
+          "application/xml"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "description": "The recordset to present data from.",
+            "required": true,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "description": "The page of results that should be returned, if not specified, 1 is assumed.",
+            "type": "integer",
+            "format": "int32",
+            "default": 1
+          },
+          {
+            "in": "query",
+            "name": "resultsPerPage",
+            "description": "The number of entries that should be used for each page of results, if not specified 20 is assumed",
+            "type": "integer",
+            "format": "int32",
+            "default": 20
+          },
+          {
+            "in": "query",
+            "name": "filters",
+            "description": "The filters which define the records that should be returned from the recordset. \r\n\r\n            If not specified all records are returned",
+            "type": "string"
+          },
+          {
+            "in": "query",
+            "name": "fields",
+            "description": "The fields for which data should be returned as a http string-encoded json object. \r\n\r\n            If not specified all fields are returned",
+            "type": "string"
+          },
+          {
+            "in": "query",
+            "name": "asAt",
+            "description": "Get a specific version of the recordset by date, if not specified, then return latest version",
+            "type": "string",
+            "format": "date-time"
+          },
+          {
+            "in": "query",
+            "name": "orderBy",
+            "description": "Specify column name to sort by. Prefix with \"-\" to reverse order.",
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ok"
+          }
+        }
+      }
+    },
+    "/api/recordsets": {
+      "get": {
+        "tags": [
+          "Recordsets"
+        ],
+        "summary": "Returns a list of all recordsets",
+        "operationId": "RecordsetsGet",
+        "produces": [
+          "application/json",
+          "application/xml"
+        ],
+        "responses": {
+          "200": {
+            "description": "Ok"
+          }
+        }
+      }
+    },
+    "/api/recordsets/{id}": {
+      "get": {
+        "tags": [
+          "Recordsets"
+        ],
+        "summary": "Returns a recordset with a particular id",
+        "description": "When run in internal mode, the user must have VIEW permission for the holding the recordset is attached to\r\n\r\n The fields and filters parameters are populated through to the data/export links which are generated in the response",
+        "operationId": "RecordsetGet",
+        "produces": [
+          "application/json",
+          "application/xml"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "description": "The id of the recordset to return",
+            "required": true,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "in": "query",
+            "name": "filters",
+            "description": "The filter conditions which should be used in the subsequent data link",
+            "type": "string"
+          },
+          {
+            "in": "query",
+            "name": "fields",
+            "description": "The fields which should be displayed in the subsequent data link",
+            "type": "string"
+          },
+          {
+            "in": "query",
+            "name": "editMode",
+            "description": "",
+            "type": "boolean",
+            "default": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ok"
+          }
+        }
+      }
+    },
+    "/api/recordsets/recent": {
+      "get": {
+        "tags": [
+          "Recordsets"
+        ],
+        "summary": "Gets the list of recent published recordsets",
+        "operationId": "RecordsetsGetRecent",
+        "produces": [
+          "application/json",
+          "application/xml"
+        ],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "count",
+            "description": "The number of recordsets that should be returned. Maximum of 100.",
+            "type": "integer",
+            "format": "int32",
+            "default": 12
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ok"
+          }
+        }
+      }
+    },
+    "/api/recordsets/{id}/files": {
+      "get": {
+        "tags": [
+          "Recordsets"
+        ],
+        "summary": "Returns a list of files associated with a recordset",
+        "description": "Files which were uploaded, but which were subsequently deleted, will not be returned by this call.\r\n\r\nFiles which have already been added to their recordset will have an 'importversion'",
+        "operationId": "GetFilesForRecordset",
+        "produces": [
+          "application/json",
+          "application/xml"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "description": "The recordset for which file information should be returned.",
+            "required": true,
+            "type": "integer",
+            "format": "int32"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ok"
+          }
+        }
+      }
+    },
+    "/api/Rss": {
+      "get": {
+        "tags": [
+          "Rss"
+        ],
+        "operationId": "Rss",
+        "produces": [
+          "application/json",
+          "application/xml"
+        ],
+        "responses": {
+          "200": {
+            "description": "Ok"
+          }
+        }
+      }
+    },
+    "/api/statistics": {
+      "get": {
+        "tags": [
+          "Statistics"
+        ],
+        "summary": "Returns the number of holdings and recordsets in the system",
+        "description": "This call only returns those holdings and recordsets that the user is able to see.\r\n            \r\n To determine what can be seen the view group is used, so users with edit or publish permission may not see those holdings/recordsets counted.",
+        "operationId": "StatisticsGet",
+        "produces": [
+          "application/json",
+          "application/xml"
+        ],
+        "responses": {
+          "200": {
+            "description": "Ok"
+          }
+        }
+      }
+    },
+    "/api/Status": {
+      "get": {
+        "tags": [
+          "Status"
+        ],
+        "summary": "Provides all of the status information about the service layer",
+        "operationId": "StatusGet",
+        "produces": [
+          "application/json",
+          "application/xml"
+        ],
+        "responses": {
+          "200": {
+            "description": "Ok"
+          }
+        }
+      }
+    },
+    "/api/Status/Services": {
+      "get": {
+        "tags": [
+          "Status"
+        ],
+        "summary": "Information about availability of other service endpoints.",
+        "description": "This call hits a number of other service endpoints to see that they are running correctly.\r\n\r\n This call can be made to run asynchronously. Hitting the services asynchronously will return faster, but the response times will be less useful",
+        "operationId": "GetServiceStatus",
+        "produces": [
+          "application/json",
+          "application/xml"
+        ],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "async",
+            "description": "Whether to make the service calls asynchronously. If not specified, false is assumed.",
+            "type": "boolean",
+            "default": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ok"
+          }
+        }
+      }
+    },
+    "/api/Status/Locations": {
+      "get": {
+        "tags": [
+          "Status"
+        ],
+        "summary": "Information about the storage databases that are configured",
+        "description": "This call contacts all of the storage databases to determine if any of the recordsets declared for\r\nthem are missing, or if there are any data tables that are not being included in recordsets.",
+        "produces": [
+          "application/json",
+          "application/xml"
+        ],
+        "responses": {
+          "200": {
+            "description": "Ok"
+          }
+        }
+      }
+    },
+    "/api/Status/Database": {
+      "get": {
+        "tags": [
+          "Status"
+        ],
+        "summary": "Information about the service layer database",
+        "description": "This extends the information in the statistics endpoint",
+        "produces": [
+          "application/json",
+          "application/xml"
+        ],
+        "responses": {
+          "200": {
+            "description": "Ok"
+          }
+        }
+      }
+    },
+    "/api/Status/Version": {
+      "get": {
+        "tags": [
+          "Status"
+        ],
+        "summary": "The current version of the service layer",
+        "produces": [
+          "application/json",
+          "application/xml"
+        ],
+        "responses": {
+          "200": {
+            "description": "Ok"
+          }
+        }
+      }
+    },
+    "/api/Status/collections": {
+      "get": {
+        "tags": [
+          "Status"
+        ],
+        "summary": "List all collections available in the OGC Environmental Data Retrieval API including location cache data",
+        "operationId": "OgcCollectionStatus",
+        "produces": [
+          "application/json",
+          "application/xml"
+        ],
+        "responses": {
+          "200": {
+            "description": "Ok"
+          }
+        }
+      }
+    },
+    "/api/Vocabularies": {
+      "get": {
+        "tags": [
+          "Vocabularies"
+        ],
+        "summary": "Returns all of the defined vocabularies in the system",
+        "operationId": "GetVocabularies",
+        "produces": [
+          "application/json",
+          "application/xml"
+        ],
+        "responses": {
+          "200": {
+            "description": "Ok"
+          }
+        }
+      }
+    },
+    "/api/Vocabularies/{vocab}": {
+      "get": {
+        "tags": [
+          "Vocabularies"
+        ],
+        "summary": "Returns the specified vocabulary",
+        "operationId": "GetVocabulary",
+        "produces": [
+          "application/json",
+          "application/xml"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "vocab",
+            "description": "The name of the vocabulary to return",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ok"
+          }
+        }
+      }
+    },
+    "/api/Vocabularies/{vocab}/{keyword}": {
+      "get": {
+        "tags": [
+          "Vocabularies"
+        ],
+        "summary": "Returns the specified keyword from the specified vocabulary",
+        "operationId": "GetVocabularyKeyword",
+        "produces": [
+          "application/json",
+          "application/xml"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "vocab",
+            "description": "The name of the vocabulary to use",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "in": "path",
+            "name": "keyword",
+            "description": "The keyword to return",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ok"
+          }
+        }
+      }
+    },
+    "/api/WAF/{destination}/{holdingId}.xml": {
+      "get": {
+        "tags": [
+          "WAF"
+        ],
+        "summary": "Generates an export for a particular holding",
+        "description": "This call is primarily for use by harvesters to replicate metadata onto external systems.\r\n           The output will always be an XML document, regardless of the other request options.",
+        "operationId": "GetTransformedXML",
+        "produces": [
+          "application/json",
+          "application/xml"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "destination",
+            "description": "The destination for which the WAF should be generated",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "in": "path",
+            "name": "holdingId",
+            "description": "The Holding to export",
+            "required": true,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "in": "query",
+            "name": "AsOfDate",
+            "description": "Specify this to get a historic holding record, omit it for the current one.",
+            "type": "string",
+            "format": "date-time"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ok"
+          }
+        }
+      }
+    },
+    "/api/WAF/{destination}/index.html": {
+      "get": {
+        "tags": [
+          "WAF"
+        ],
+        "summary": "Generates a WAF for export to a particular destination.",
+        "description": "This call is primarily for use by harvesters to replicate metadata onto external systems.\r\n           \r\n In order for a holding to be included in the output, it must be set to export its metadata to the destination specified.\r\n           \r\n In order for the links to work, there must be an XSLT set up for the destination.",
+        "operationId": "GetWAFByDate",
+        "produces": [
+          "application/json",
+          "application/xml"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "destination",
+            "description": "The destination for which the WAF should be generated",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "in": "query",
+            "name": "date",
+            "description": "The date for which the WAF should be generated. If omitted the current WAF is generated.",
+            "type": "string",
+            "format": "date-time"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ok"
+          }
+        }
+      }
+    },
+    "/api/WAF/{destination}": {
+      "get": {
+        "tags": [
+          "WAF"
+        ],
+        "summary": "Generates a WAF for export to a particular destination.",
+        "description": "This call is primarily for use by harvesters to replicate metadata onto external systems.\r\n           \r\n In order for a holding to be included in the output, it must be set to export its metadata to the destination specified.\r\n           \r\n In order for the links to work, there must be an XSLT set up for the destination.",
+        "operationId": "GetWAFByDate2",
+        "produces": [
+          "application/json",
+          "application/xml"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "destination",
+            "description": "The destination for which the WAF should be generated",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "in": "query",
+            "name": "date",
+            "description": "The date for which the WAF should be generated. If omitted the current WAF is generated.",
+            "type": "string",
+            "format": "date-time"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ok"
+          }
+        }
+      }
+    },
+    "/api/WAF": {
+      "get": {
+        "tags": [
+          "WAF"
+        ],
+        "summary": "Get list of all valid WAF endpoints defined from the holding data publish metadata to field",
+        "operationId": "GetWAFDestinations",
+        "produces": [
+          "application/json",
+          "application/xml"
+        ],
+        "responses": {
+          "200": {
+            "description": "Ok"
+          }
+        }
+      }
+    },
+    "/api/WAF/{destination}/validate": {
+      "get": {
+        "tags": [
+          "WAF"
+        ],
+        "summary": "Get list of holdings included in the specified WAF endpoint",
+        "operationId": "GetWAFValidation",
+        "produces": [
+          "application/json",
+          "application/xml"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "destination",
+            "description": "",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ok"
+          }
+        }
+      }
+    },
+    "/api/WAF/{destination}/validate/{id}": {
+      "get": {
+        "tags": [
+          "WAF"
+        ],
+        "summary": "Validate a specific holding",
+        "operationId": "GetWAFValidationItem",
+        "produces": [
+          "application/json",
+          "application/xml"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "description": "",
+            "required": true,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "in": "path",
+            "name": "destination",
+            "description": "",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ok"
+          }
+        }
+      }
+    },
+    "/api/holdings/{id}/xmlexport": {
+      "get": {
+        "tags": [
+          "XML Export"
+        ],
+        "summary": "Generates an XML representation of a holding as a step towards exporting to MEDIN format",
+        "description": "This service call cascades from the holdings endpoint, and permissions pass down to there.",
+        "operationId": "GetXML",
+        "produces": [
+          "application/json",
+          "application/xml"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "description": "The holding to generate an xml representation of",
+            "required": true,
+            "type": "integer",
+            "format": "int32"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ok"
+          }
+        }
+      }
+    }
+  },
+  "definitions": {
+    "GeoAPI.Geometries.Coordinate": {
+      "type": "object",
+      "properties": {
+        "coordinateValue": {
+          "$ref": "#/definitions/GeoAPI.Geometries.Coordinate"
+        }
+      },
+      "additionalProperties": false
+    },
+    "GeoAPI.Geometries.Dimension": {
+      "type": "integer",
+      "format": "int32",
+      "enum": [
+        0,
+        1,
+        2,
+        -3,
+        -2,
+        -1
+      ]
+    },
+    "GeoAPI.Geometries.Envelope": {
+      "type": "object",
+      "properties": {
+        "isNull": {
+          "type": "boolean",
+          "readOnly": true
+        },
+        "width": {
+          "type": "number",
+          "format": "double",
+          "readOnly": true
+        },
+        "height": {
+          "type": "number",
+          "format": "double",
+          "readOnly": true
+        },
+        "minX": {
+          "type": "number",
+          "format": "double",
+          "readOnly": true
+        },
+        "maxX": {
+          "type": "number",
+          "format": "double",
+          "readOnly": true
+        },
+        "minY": {
+          "type": "number",
+          "format": "double",
+          "readOnly": true
+        },
+        "maxY": {
+          "type": "number",
+          "format": "double",
+          "readOnly": true
+        },
+        "area": {
+          "type": "number",
+          "format": "double",
+          "readOnly": true
+        },
+        "minExtent": {
+          "type": "number",
+          "format": "double",
+          "readOnly": true
+        },
+        "maxExtent": {
+          "type": "number",
+          "format": "double",
+          "readOnly": true
+        },
+        "centre": {
+          "$ref": "#/definitions/GeoAPI.Geometries.Coordinate"
+        }
+      },
+      "additionalProperties": false
+    },
+    "GeoAPI.Geometries.ICoordinateSequence": {
+      "type": "object",
+      "properties": {
+        "dimension": {
+          "type": "integer",
+          "format": "int32",
+          "readOnly": true
+        },
+        "ordinates": {
+          "$ref": "#/definitions/GeoAPI.Geometries.Ordinates"
+        },
+        "count": {
+          "type": "integer",
+          "format": "int32",
+          "readOnly": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "GeoAPI.Geometries.ICoordinateSequenceFactory": {
+      "type": "object",
+      "properties": {
+        "ordinates": {
+          "$ref": "#/definitions/GeoAPI.Geometries.Ordinates"
+        }
+      },
+      "additionalProperties": false
+    },
+    "GeoAPI.Geometries.IGeometry": {
+      "type": "object",
+      "properties": {
+        "factory": {
+          "$ref": "#/definitions/GeoAPI.Geometries.IGeometryFactory"
+        },
+        "precisionModel": {
+          "$ref": "#/definitions/GeoAPI.Geometries.IPrecisionModel"
+        },
+        "srid": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "geometryType": {
+          "type": "string",
+          "readOnly": true,
+          "x-nullable": true
+        },
+        "ogcGeometryType": {
+          "$ref": "#/definitions/GeoAPI.Geometries.OgcGeometryType"
+        },
+        "area": {
+          "type": "number",
+          "format": "double",
+          "readOnly": true
+        },
+        "length": {
+          "type": "number",
+          "format": "double",
+          "readOnly": true
+        },
+        "numGeometries": {
+          "type": "integer",
+          "format": "int32",
+          "readOnly": true
+        },
+        "numPoints": {
+          "type": "integer",
+          "format": "int32",
+          "readOnly": true
+        },
+        "boundary": {
+          "$ref": "#/definitions/GeoAPI.Geometries.IGeometry"
+        },
+        "boundaryDimension": {
+          "$ref": "#/definitions/GeoAPI.Geometries.Dimension"
+        },
+        "centroid": {
+          "$ref": "#/definitions/GeoAPI.Geometries.IPoint"
+        },
+        "coordinate": {
+          "$ref": "#/definitions/GeoAPI.Geometries.Coordinate"
+        },
+        "coordinates": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/GeoAPI.Geometries.Coordinate"
+          },
+          "readOnly": true,
+          "x-nullable": true
+        },
+        "dimension": {
+          "$ref": "#/definitions/GeoAPI.Geometries.Dimension"
+        },
+        "envelope": {
+          "$ref": "#/definitions/GeoAPI.Geometries.IGeometry"
+        },
+        "envelopeInternal": {
+          "$ref": "#/definitions/GeoAPI.Geometries.Envelope"
+        },
+        "interiorPoint": {
+          "$ref": "#/definitions/GeoAPI.Geometries.IPoint"
+        },
+        "pointOnSurface": {
+          "$ref": "#/definitions/GeoAPI.Geometries.IPoint"
+        },
+        "userData": {
+          "x-nullable": true
+        },
+        "isEmpty": {
+          "type": "boolean",
+          "readOnly": true
+        },
+        "isRectangle": {
+          "type": "boolean",
+          "readOnly": true
+        },
+        "isSimple": {
+          "type": "boolean",
+          "readOnly": true
+        },
+        "isValid": {
+          "type": "boolean",
+          "readOnly": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "GeoAPI.Geometries.IGeometryFactory": {
+      "type": "object",
+      "properties": {
+        "coordinateSequenceFactory": {
+          "$ref": "#/definitions/GeoAPI.Geometries.ICoordinateSequenceFactory"
+        },
+        "srid": {
+          "type": "integer",
+          "format": "int32",
+          "readOnly": true
+        },
+        "precisionModel": {
+          "$ref": "#/definitions/GeoAPI.Geometries.IPrecisionModel"
+        }
+      },
+      "additionalProperties": false
+    },
+    "GeoAPI.Geometries.IPoint": {
+      "type": "object",
+      "properties": {
+        "factory": {
+          "$ref": "#/definitions/GeoAPI.Geometries.IGeometryFactory"
+        },
+        "precisionModel": {
+          "$ref": "#/definitions/GeoAPI.Geometries.IPrecisionModel"
+        },
+        "srid": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "geometryType": {
+          "type": "string",
+          "readOnly": true,
+          "x-nullable": true
+        },
+        "ogcGeometryType": {
+          "$ref": "#/definitions/GeoAPI.Geometries.OgcGeometryType"
+        },
+        "area": {
+          "type": "number",
+          "format": "double",
+          "readOnly": true
+        },
+        "length": {
+          "type": "number",
+          "format": "double",
+          "readOnly": true
+        },
+        "numGeometries": {
+          "type": "integer",
+          "format": "int32",
+          "readOnly": true
+        },
+        "numPoints": {
+          "type": "integer",
+          "format": "int32",
+          "readOnly": true
+        },
+        "boundary": {
+          "$ref": "#/definitions/GeoAPI.Geometries.IGeometry"
+        },
+        "boundaryDimension": {
+          "$ref": "#/definitions/GeoAPI.Geometries.Dimension"
+        },
+        "centroid": {
+          "$ref": "#/definitions/GeoAPI.Geometries.IPoint"
+        },
+        "coordinate": {
+          "$ref": "#/definitions/GeoAPI.Geometries.Coordinate"
+        },
+        "coordinates": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/GeoAPI.Geometries.Coordinate"
+          },
+          "readOnly": true,
+          "x-nullable": true
+        },
+        "dimension": {
+          "$ref": "#/definitions/GeoAPI.Geometries.Dimension"
+        },
+        "envelope": {
+          "$ref": "#/definitions/GeoAPI.Geometries.IGeometry"
+        },
+        "envelopeInternal": {
+          "$ref": "#/definitions/GeoAPI.Geometries.Envelope"
+        },
+        "interiorPoint": {
+          "$ref": "#/definitions/GeoAPI.Geometries.IPoint"
+        },
+        "pointOnSurface": {
+          "$ref": "#/definitions/GeoAPI.Geometries.IPoint"
+        },
+        "userData": {
+          "x-nullable": true
+        },
+        "isEmpty": {
+          "type": "boolean",
+          "readOnly": true
+        },
+        "isRectangle": {
+          "type": "boolean",
+          "readOnly": true
+        },
+        "isSimple": {
+          "type": "boolean",
+          "readOnly": true
+        },
+        "isValid": {
+          "type": "boolean",
+          "readOnly": true
+        },
+        "x": {
+          "type": "number",
+          "format": "double"
+        },
+        "y": {
+          "type": "number",
+          "format": "double"
+        },
+        "z": {
+          "type": "number",
+          "format": "double"
+        },
+        "m": {
+          "type": "number",
+          "format": "double"
+        },
+        "coordinateSequence": {
+          "$ref": "#/definitions/GeoAPI.Geometries.ICoordinateSequence"
+        }
+      },
+      "additionalProperties": false
+    },
+    "GeoAPI.Geometries.IPrecisionModel": {
+      "type": "object",
+      "properties": {
+        "precisionModelType": {
+          "$ref": "#/definitions/GeoAPI.Geometries.PrecisionModels"
+        },
+        "isFloating": {
+          "type": "boolean",
+          "readOnly": true
+        },
+        "maximumSignificantDigits": {
+          "type": "integer",
+          "format": "int32",
+          "readOnly": true
+        },
+        "scale": {
+          "type": "number",
+          "format": "double",
+          "readOnly": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "GeoAPI.Geometries.OgcGeometryType": {
+      "type": "integer",
+      "format": "int32",
+      "enum": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16
+      ]
+    },
+    "GeoAPI.Geometries.Ordinates": {
+      "type": "integer",
+      "format": "int32",
+      "enum": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        7,
+        8,
+        11,
+        15,
+        16,
+        32,
+        64,
+        128,
+        256,
+        512,
+        1024,
+        2048,
+        4096,
+        8192,
+        16384,
+        32768,
+        65536,
+        131072,
+        262144,
+        524288,
+        1048576,
+        2097152,
+        4194304,
+        8388608,
+        16777216,
+        33554432,
+        67108864,
+        134217728,
+        268435456,
+        536870912,
+        1073741824,
+        -2147483648
+      ]
+    },
+    "GeoAPI.Geometries.PrecisionModels": {
+      "type": "integer",
+      "format": "int32",
+      "enum": [
+        0,
+        1,
+        2
+      ]
+    },
+    "MDRCloudServices.DataLayer.Models.DBConnectionDetails": {
+      "type": "object",
+      "properties": {
+        "dataSource": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "initialCatalog": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "userId": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "password": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "multipleactiveresultsets": {
+          "type": "boolean"
+        },
+        "connectionTimeout": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "providerName": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "encrypt": {
+          "type": "boolean",
+          "x-nullable": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "MDRCloudServices.DataLayer.Models.FieldSelection": {
+      "type": "object",
+      "properties": {
+        "viewFields": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/MDRCloudServices.DataLayer.Models.Tables.Field"
+          },
+          "x-nullable": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "MDRCloudServices.DataLayer.Models.HoldingPropertyDto": {
+      "type": "object",
+      "properties": {
+        "section": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "propertyName": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "propertyDisplayName": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "exportName": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "widget": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "values": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/MDRCloudServices.DataLayer.Models.HoldingPropertyValue"
+          },
+          "x-nullable": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "MDRCloudServices.DataLayer.Models.HoldingPropertyValue": {
+      "type": "object",
+      "properties": {
+        "value": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "displayValue": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "links": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/definitions/MDRCloudServices.DataLayer.Models.ServiceLink"
+          },
+          "x-nullable": true
+        },
+        "vocabulary": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "vocabularyCode": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "isDefault": {
+          "type": "boolean"
+        },
+        "vocabularyTitle": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "vocabularyDate": {
+          "type": "string",
+          "format": "date-time",
+          "x-nullable": true
+        },
+        "vocabularyDateType": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "exportCode": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "exportName": {
+          "type": "string",
+          "x-nullable": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "MDRCloudServices.DataLayer.Models.LicenceUsage": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "name": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "href": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "count": {
+          "type": "integer",
+          "format": "int32"
+        }
+      },
+      "additionalProperties": false
+    },
+    "MDRCloudServices.DataLayer.Models.ServiceLink": {
+      "type": "object",
+      "properties": {
+        "href": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "layerName": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "cql": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "payload": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "mayManage": {
+          "type": "boolean",
+          "x-nullable": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "MDRCloudServices.DataLayer.Models.Tables.BlackListIpAddresses": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "ipAddress": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "description": {
+          "type": "string",
+          "x-nullable": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "MDRCloudServices.DataLayer.Models.Tables.Field": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "recordsetId": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "name": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "description": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "type": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "columnName": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "sequence": {
+          "type": "integer",
+          "format": "int32",
+          "x-nullable": true
+        },
+        "units": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "vocabulary": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "minValue": {
+          "type": "number",
+          "format": "double",
+          "x-nullable": true
+        },
+        "maxValue": {
+          "type": "number",
+          "format": "double",
+          "x-nullable": true
+        },
+        "pattern": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "filterTypes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/MDRCloudServices.DataLayer.Models.Views.FilterList"
+          },
+          "x-nullable": true
+        },
+        "exportName": {
+          "type": "string",
+          "x-nullable": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "MDRCloudServices.DataLayer.Models.Tables.FieldType": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "dotnetType": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "sqlColumnDef": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "geometryGroup": {
+          "type": "integer",
+          "format": "int32",
+          "x-nullable": true
+        },
+        "allowRanges": {
+          "type": "boolean"
+        },
+        "allowPatterns": {
+          "type": "boolean"
+        },
+        "requireUnits": {
+          "type": "boolean"
+        },
+        "includeInData": {
+          "type": "boolean"
+        },
+        "format": {
+          "type": "integer",
+          "format": "int32",
+          "x-nullable": true
+        },
+        "links": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/definitions/MDRCloudServices.DataLayer.Models.ServiceLink"
+          },
+          "x-nullable": true
+        },
+        "npgsqlColumnDef": {
+          "type": "string",
+          "readOnly": true,
+          "x-nullable": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "MDRCloudServices.DataLayer.Models.Tables.File": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "uploadDate": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "format": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "contentType": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "recordsetId": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "filename": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "checksum": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "mode": {
+          "$ref": "#/definitions/MDRCloudServices.Enums.RecordsetFileMode"
+        },
+        "blobStorageReference": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "temporaryTableName": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "geometryConverted": {
+          "type": "boolean"
+        },
+        "fileStatus": {
+          "$ref": "#/definitions/MDRCloudServices.DataLayer.Models.Tables.FileStatus"
+        },
+        "rows": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "size": {
+          "type": "integer",
+          "format": "int32",
+          "x-nullable": true
+        },
+        "importVersion": {
+          "type": "integer",
+          "format": "int32",
+          "x-nullable": true
+        },
+        "deleted": {
+          "type": "boolean"
+        },
+        "creator": {
+          "type": "string",
+          "x-nullable": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "MDRCloudServices.DataLayer.Models.Tables.FileStatus": {
+      "type": "integer",
+      "format": "int32",
+      "enum": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    "MDRCloudServices.DataLayer.Models.Tables.GridSquare": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "north": {
+          "type": "number",
+          "format": "double"
+        },
+        "south": {
+          "type": "number",
+          "format": "double"
+        },
+        "east": {
+          "type": "number",
+          "format": "double"
+        },
+        "west": {
+          "type": "number",
+          "format": "double"
+        },
+        "geom": {
+          "$ref": "#/definitions/GeoAPI.Geometries.IGeometry"
+        }
+      },
+      "additionalProperties": false
+    },
+    "MDRCloudServices.DataLayer.Models.Tables.HistoricDeletedHolding": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "holdingId": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "title": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "deleted": {
+          "type": "string",
+          "format": "date-time",
+          "x-nullable": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "MDRCloudServices.DataLayer.Models.Tables.HistoricDeletedRecordsets": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "recordsetId": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "holdingId": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "title": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "deleted": {
+          "type": "string",
+          "format": "date-time",
+          "x-nullable": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "MDRCloudServices.DataLayer.Models.Tables.HoldingType": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "name": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "searchDefault": {
+          "type": "boolean"
+        },
+        "removalDate": {
+          "type": "string",
+          "format": "date-time",
+          "x-nullable": true
+        },
+        "notifySubmitterOnApproveReject": {
+          "type": "boolean"
+        },
+        "notifyApproverOnSubmitReady": {
+          "type": "boolean"
+        },
+        "notifyApproverByProperty": {
+          "type": "boolean"
+        },
+        "approveTemplate": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "rejectTemplate": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "submitTemplate": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "allowExternalSync": {
+          "type": "boolean"
+        },
+        "autoApprove": {
+          "type": "boolean"
+        },
+        "showData": {
+          "type": "boolean"
+        },
+        "autoMutate": {
+          "type": "integer",
+          "format": "int32",
+          "x-nullable": true
+        },
+        "sections": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/MDRCloudServices.DataLayer.Models.Tables.HoldingTypeTab"
+          },
+          "x-nullable": true
+        },
+        "links": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/definitions/MDRCloudServices.DataLayer.Models.ServiceLink"
+          },
+          "x-nullable": true
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/MDRCloudServices.DataLayer.Models.Tables.HoldingType"
+          },
+          "x-nullable": true
+        },
+        "mutations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/MDRCloudServices.DataLayer.Models.Tables.HoldingTypeMutation"
+          },
+          "x-nullable": true
+        },
+        "approvalMatrix": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/MDRCloudServices.DataLayer.Models.Tables.HoldingTypeApprovalMatrix"
+          },
+          "x-nullable": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "MDRCloudServices.DataLayer.Models.Tables.HoldingTypeApprovalMatrix": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "holdingTypeId": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "property": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "value": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "emailList": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "startDate": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "endDate": {
+          "type": "string",
+          "format": "date-time",
+          "x-nullable": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "MDRCloudServices.DataLayer.Models.Tables.HoldingTypeMutation": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "sourceType": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "destinationType": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "requiredStatus": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "requiredPermission": {
+          "type": "integer",
+          "format": "int32"
+        }
+      },
+      "additionalProperties": false
+    },
+    "MDRCloudServices.DataLayer.Models.Tables.HoldingTypeTab": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "holdingTypeId": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "tabId": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "order": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "name": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "removalDate": {
+          "type": "string",
+          "format": "date-time",
+          "x-nullable": true
+        },
+        "visible": {
+          "type": "boolean"
+        },
+        "properties": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/MDRCloudServices.DataLayer.Models.Views.CurrentHoldingProperty"
+          },
+          "x-nullable": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "MDRCloudServices.DataLayer.Models.Tables.Keyword": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "name": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "vocabulary": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "displayName": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "vocabularyCode": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "exportName": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "exportCode": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "startDate": {
+          "type": "string",
+          "format": "date-time",
+          "x-nullable": true
+        },
+        "endDate": {
+          "type": "string",
+          "format": "date-time",
+          "x-nullable": true
+        },
+        "order": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "definitionLink": {
+          "type": "string",
+          "x-nullable": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "MDRCloudServices.DataLayer.Models.Tables.Licence": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "name": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "href": {
+          "type": "string",
+          "x-nullable": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "MDRCloudServices.DataLayer.Models.Tables.Location": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "type": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "name": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "description": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "acceptsTables": {
+          "type": "boolean"
+        },
+        "acceptsBlobs": {
+          "type": "boolean"
+        },
+        "isExternal": {
+          "type": "boolean"
+        },
+        "isThisDatabase": {
+          "type": "boolean"
+        },
+        "details": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "readOnly": {
+          "type": "boolean"
+        },
+        "tableNamePrefix": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "schema": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "georeferencable": {
+          "type": "boolean"
+        },
+        "connectionDetails": {
+          "$ref": "#/definitions/MDRCloudServices.DataLayer.Models.DBConnectionDetails"
+        }
+      },
+      "additionalProperties": false
+    },
+    "MDRCloudServices.DataLayer.Models.Tables.MapOverlay": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "name": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "url": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "layerName": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "isExternal": {
+          "type": "boolean"
+        },
+        "isInternal": {
+          "type": "boolean"
+        },
+        "order": {
+          "type": "integer",
+          "format": "int32"
+        }
+      },
+      "additionalProperties": false
+    },
+    "MDRCloudServices.DataLayer.Models.Tables.Property": {
+      "type": "object",
+      "properties": {
+        "shortName": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "longName": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "type": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "generalDescription": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "mdrViewerInternal": {
+          "type": "boolean",
+          "x-nullable": true
+        },
+        "mdrViewerExternal": {
+          "type": "boolean",
+          "x-nullable": true
+        },
+        "mdrSearchInternal": {
+          "type": "boolean",
+          "x-nullable": true
+        },
+        "mdrSearchExternal": {
+          "type": "boolean",
+          "x-nullable": true
+        },
+        "medinExport": {
+          "type": "boolean"
+        },
+        "exportName": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "grantsPermission": {
+          "type": "integer",
+          "format": "int32",
+          "x-nullable": true
+        },
+        "editPermission": {
+          "type": "integer",
+          "format": "int32",
+          "x-nullable": true
+        },
+        "propertyVocabularies": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/MDRCloudServices.DataLayer.Models.Tables.PropertyVocabulary"
+          },
+          "x-nullable": true
+        },
+        "links": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/definitions/MDRCloudServices.DataLayer.Models.ServiceLink"
+          },
+          "x-nullable": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "MDRCloudServices.DataLayer.Models.Tables.PropertyVocabulary": {
+      "type": "object",
+      "properties": {
+        "vocabulary": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "order": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "links": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/definitions/MDRCloudServices.DataLayer.Models.ServiceLink"
+          },
+          "x-nullable": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "MDRCloudServices.DataLayer.Models.Tables.Recordset": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "name": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "description": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "location": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "holdingId": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "tabular": {
+          "type": "boolean"
+        },
+        "sourceRecordset": {
+          "type": "integer",
+          "format": "int32",
+          "x-nullable": true
+        },
+        "sourceVersion": {
+          "type": "integer",
+          "format": "int32",
+          "x-nullable": true
+        },
+        "creationStep": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "keyField": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "quoteCharacter": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "nullString": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "external": {
+          "type": "boolean"
+        },
+        "srid": {
+          "type": "integer",
+          "format": "int32",
+          "x-nullable": true
+        },
+        "versioned": {
+          "type": "boolean"
+        },
+        "tableName": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "priority": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "licence": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "mode": {
+          "$ref": "#/definitions/MDRCloudServices.Enums.RecordsetMode"
+        },
+        "draft": {
+          "type": "boolean"
+        },
+        "hidden": {
+          "type": "boolean"
+        },
+        "deletedVersion": {
+          "type": "integer",
+          "format": "int32",
+          "x-nullable": true
+        },
+        "deletedBy": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "publishToOgcEdr": {
+          "type": "boolean"
+        },
+        "versions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/MDRCloudServices.DataLayer.Models.Tables.Version"
+          },
+          "x-nullable": true
+        },
+        "fields": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/MDRCloudServices.DataLayer.Models.Tables.Field"
+          },
+          "x-nullable": true
+        },
+        "fieldSelection": {
+          "$ref": "#/definitions/MDRCloudServices.DataLayer.Models.FieldSelection"
+        },
+        "filters": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/MDRCloudServices.DataLayer.Models.Tables.RecordsetFilter"
+          },
+          "x-nullable": true
+        },
+        "links": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/definitions/MDRCloudServices.DataLayer.Models.ServiceLink"
+          },
+          "x-nullable": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "MDRCloudServices.DataLayer.Models.Tables.RecordsetFilter": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "recordsetId": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "fieldId": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "finalFieldId": {
+          "type": "integer",
+          "format": "int32",
+          "x-nullable": true
+        },
+        "filterType": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "operands": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "x-nullable": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "MDRCloudServices.DataLayer.Models.Tables.Version": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "recordsetId": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "date": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "isReady": {
+          "type": "boolean"
+        },
+        "recordsAdded": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "recordsRemoved": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "activeRecords": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "totalRecords": {
+          "type": "integer",
+          "format": "int32"
+        }
+      },
+      "additionalProperties": false
+    },
+    "MDRCloudServices.DataLayer.Models.Tables.Vocabulary": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "name": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "url": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "format": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "recordsetId": {
+          "type": "integer",
+          "format": "int32",
+          "x-nullable": true
+        },
+        "exportTitle": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "exportDate": {
+          "type": "string",
+          "format": "date-time",
+          "x-nullable": true
+        },
+        "exportDateType": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "searchable": {
+          "type": "boolean"
+        },
+        "prefix": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "keywords": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/MDRCloudServices.DataLayer.Models.Tables.Keyword"
+          },
+          "x-nullable": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "MDRCloudServices.DataLayer.Models.Views.CurrentDateProperty": {
+      "type": "object",
+      "properties": {
+        "shortName": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "longName": {
+          "type": "string",
+          "x-nullable": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "MDRCloudServices.DataLayer.Models.Views.CurrentHoldingProperty": {
+      "type": "object",
+      "properties": {
+        "holdingTypeId": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "section": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "order": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "propertyName": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "longName": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "helpText": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "widget": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "defaultValue": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "lookupTable": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "exportName": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "sectionName": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "minLength": {
+          "type": "integer",
+          "format": "int32",
+          "x-nullable": true
+        },
+        "maxLength": {
+          "type": "integer",
+          "format": "int32",
+          "x-nullable": true
+        },
+        "internal": {
+          "type": "boolean"
+        },
+        "external": {
+          "type": "boolean"
+        },
+        "vocabularies": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "x-nullable": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "MDRCloudServices.DataLayer.Models.Views.DatabaseCount": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "count": {
+          "type": "integer",
+          "format": "int32",
+          "x-nullable": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "MDRCloudServices.DataLayer.Models.Views.FilterList": {
+      "type": "object",
+      "properties": {
+        "fieldType": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "longName": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "shortName": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "operands": {
+          "type": "integer",
+          "format": "int32",
+          "x-nullable": true
+        },
+        "operandType": {
+          "type": "string",
+          "x-nullable": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "MDRCloudServices.DataLayer.Models.Views.HoldingChild": {
+      "type": "object",
+      "properties": {
+        "parent": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "id": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "title": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "url": {
+          "type": "string",
+          "x-nullable": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "MDRCloudServices.DataLayer.Models.Views.HoldingGridExtent": {
+      "type": "object",
+      "properties": {
+        "versionId": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "westBoundLongitude": {
+          "type": "number",
+          "format": "double",
+          "x-nullable": true
+        },
+        "southBoundLatitude": {
+          "type": "number",
+          "format": "double",
+          "x-nullable": true
+        },
+        "eastBoundLongitude": {
+          "type": "number",
+          "format": "double",
+          "x-nullable": true
+        },
+        "northBoundLatitude": {
+          "type": "number",
+          "format": "double",
+          "x-nullable": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "MDRCloudServices.DataLayer.Models.Views.HoldingList": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "versionId": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "title": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "startDate": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "endDate": {
+          "type": "string",
+          "format": "date-time",
+          "x-nullable": true
+        },
+        "holdingType": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "holdingStatus": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "parent": {
+          "type": "integer",
+          "format": "int32",
+          "x-nullable": true
+        },
+        "readyForApproval": {
+          "type": "boolean"
+        },
+        "status": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/MDRCloudServices.DataLayer.Models.Views.HoldingChild"
+          },
+          "x-nullable": true
+        },
+        "properties": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/MDRCloudServices.DataLayer.Models.HoldingPropertyDto"
+          },
+          "x-nullable": true
+        },
+        "recordsets": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/MDRCloudServices.DataLayer.Models.Tables.Recordset"
+          },
+          "x-nullable": true
+        },
+        "extent": {
+          "$ref": "#/definitions/MDRCloudServices.DataLayer.Models.Views.HoldingGridExtent"
+        },
+        "grid": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "x-nullable": true
+        },
+        "parents": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/MDRCloudServices.DataLayer.Models.Views.HoldingParent"
+          },
+          "x-nullable": true
+        },
+        "siblings": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/MDRCloudServices.DataLayer.Models.Views.HoldingSibling"
+          },
+          "x-nullable": true
+        },
+        "links": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/definitions/MDRCloudServices.DataLayer.Models.ServiceLink"
+          },
+          "x-nullable": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "MDRCloudServices.DataLayer.Models.Views.HoldingParent": {
+      "type": "object",
+      "properties": {
+        "child": {
+          "type": "integer",
+          "format": "int32",
+          "x-nullable": true
+        },
+        "id": {
+          "type": "integer",
+          "format": "int32",
+          "x-nullable": true
+        },
+        "separation": {
+          "type": "integer",
+          "format": "int32",
+          "x-nullable": true
+        },
+        "title": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "holdingType": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "url": {
+          "type": "string",
+          "x-nullable": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "MDRCloudServices.DataLayer.Models.Views.HoldingSibling": {
+      "type": "object",
+      "properties": {
+        "sourceId": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "id": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "parentId": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "title": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "holdingType": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "status": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "holdingStatus": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "url": {
+          "type": "string",
+          "x-nullable": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "MDRCloudServices.DataLayer.Models.Views.KeywordPopularity": {
+      "type": "object",
+      "properties": {
+        "holdingCount": {
+          "type": "integer",
+          "format": "int64",
+          "x-nullable": true
+        },
+        "value": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "displayName": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "vocabulary": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "searchable": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "MDRCloudServices.Enums.RecordsetFileMode": {
+      "type": "integer",
+      "format": "int32",
+      "enum": [
+        0,
+        1,
+        2
+      ]
+    },
+    "MDRCloudServices.Enums.RecordsetMode": {
+      "type": "integer",
+      "format": "int32",
+      "enum": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    "MDRCloudServices.MedinExport.Models.Address": {
+      "type": "object",
+      "properties": {
+        "deliveryPoint": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/MDRCloudServices.MedinExport.Models.CharacterString"
+          },
+          "x-nullable": true
+        },
+        "city": {
+          "$ref": "#/definitions/MDRCloudServices.MedinExport.Models.CharacterString"
+        },
+        "county": {
+          "$ref": "#/definitions/MDRCloudServices.MedinExport.Models.CharacterString"
+        },
+        "postCode": {
+          "$ref": "#/definitions/MDRCloudServices.MedinExport.Models.CharacterString"
+        },
+        "country": {
+          "$ref": "#/definitions/MDRCloudServices.MedinExport.Models.CharacterString"
+        },
+        "email": {
+          "$ref": "#/definitions/MDRCloudServices.MedinExport.Models.CharacterString"
+        }
+      },
+      "additionalProperties": false
+    },
+    "MDRCloudServices.MedinExport.Models.Anchor": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "href": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "value": {
+          "type": "string",
+          "x-nullable": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "MDRCloudServices.MedinExport.Models.AnchorWrapper": {
+      "type": "object",
+      "properties": {
+        "content": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "anchor": {
+          "$ref": "#/definitions/MDRCloudServices.MedinExport.Models.Anchor"
+        }
+      },
+      "additionalProperties": false
+    },
+    "MDRCloudServices.MedinExport.Models.Authority": {
+      "type": "object",
+      "properties": {
+        "citation": {
+          "$ref": "#/definitions/MDRCloudServices.MedinExport.Models.CiCitation"
+        }
+      },
+      "additionalProperties": false
+    },
+    "MDRCloudServices.MedinExport.Models.BoundingBox": {
+      "type": "object",
+      "properties": {
+        "westBoundLongitude": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "x-nullable": true
+        },
+        "eastBoundLongitude": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "x-nullable": true
+        },
+        "southBoundLatitude": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "x-nullable": true
+        },
+        "northBoundLatitude": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "x-nullable": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "MDRCloudServices.MedinExport.Models.CharacterString": {
+      "type": "object",
+      "properties": {
+        "content": {
+          "type": "string",
+          "x-nullable": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "MDRCloudServices.MedinExport.Models.CiCitation": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "$ref": "#/definitions/MDRCloudServices.MedinExport.Models.AnchorWrapper"
+        },
+        "alternateTitles": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/MDRCloudServices.MedinExport.Models.CharacterString"
+          },
+          "x-nullable": true
+        },
+        "dates": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/MDRCloudServices.MedinExport.Models.CitationDate"
+          },
+          "x-nullable": true
+        },
+        "uniqueResourceIdentifier": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/MDRCloudServices.MedinExport.Models.Identifier"
+          },
+          "x-nullable": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "MDRCloudServices.MedinExport.Models.CiDate": {
+      "type": "object",
+      "properties": {
+        "date": {
+          "$ref": "#/definitions/MDRCloudServices.MedinExport.Models.GcoDate"
+        },
+        "dateType": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/MDRCloudServices.MedinExport.Models.VocabularyItem"
+          },
+          "x-nullable": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "MDRCloudServices.MedinExport.Models.Citation": {
+      "type": "object",
+      "properties": {
+        "ciCitation": {
+          "$ref": "#/definitions/MDRCloudServices.MedinExport.Models.CiCitation"
+        }
+      },
+      "additionalProperties": false
+    },
+    "MDRCloudServices.MedinExport.Models.CitationDate": {
+      "type": "object",
+      "properties": {
+        "date": {
+          "$ref": "#/definitions/MDRCloudServices.MedinExport.Models.CiDate"
+        }
+      },
+      "additionalProperties": false
+    },
+    "MDRCloudServices.MedinExport.Models.ConformanceResult": {
+      "type": "object",
+      "properties": {
+        "specification": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/MDRCloudServices.MedinExport.Models.CiCitation"
+          },
+          "x-nullable": true
+        },
+        "pass": {
+          "$ref": "#/definitions/MDRCloudServices.MedinExport.Models.ConformityPass"
+        },
+        "explaination": {
+          "$ref": "#/definitions/MDRCloudServices.MedinExport.Models.ConformityExplanation"
+        }
+      },
+      "additionalProperties": false
+    },
+    "MDRCloudServices.MedinExport.Models.ConformityExplanation": {
+      "type": "object",
+      "properties": {
+        "nilReason": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "value": {
+          "type": "string",
+          "x-nullable": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "MDRCloudServices.MedinExport.Models.ConformityPass": {
+      "type": "object",
+      "properties": {
+        "nilReason": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "boolean": {
+          "type": "string",
+          "x-nullable": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "MDRCloudServices.MedinExport.Models.ConformityReport": {
+      "type": "object",
+      "properties": {
+        "result": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/MDRCloudServices.MedinExport.Models.ConformityResult"
+          },
+          "x-nullable": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "MDRCloudServices.MedinExport.Models.ConformityResult": {
+      "type": "object",
+      "properties": {
+        "conformanceResult": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/MDRCloudServices.MedinExport.Models.ConformanceResult"
+          },
+          "x-nullable": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "MDRCloudServices.MedinExport.Models.ContactInformation": {
+      "type": "object",
+      "properties": {
+        "phone": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/MDRCloudServices.MedinExport.Models.Telephone"
+          },
+          "x-nullable": true
+        },
+        "address": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/MDRCloudServices.MedinExport.Models.Address"
+          },
+          "x-nullable": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "MDRCloudServices.MedinExport.Models.DataQualityInfo": {
+      "type": "object",
+      "properties": {
+        "scope": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/MDRCloudServices.MedinExport.Models.Scope"
+          },
+          "x-nullable": true
+        },
+        "reports": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/MDRCloudServices.MedinExport.Models.ConformityReport"
+          },
+          "x-nullable": true
+        },
+        "lineage": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/MDRCloudServices.MedinExport.Models.Lineage"
+          },
+          "x-nullable": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "MDRCloudServices.MedinExport.Models.DescriptiveKeywords": {
+      "type": "object",
+      "properties": {
+        "keywords": {
+          "$ref": "#/definitions/MDRCloudServices.MedinExport.Models.Keywords"
+        }
+      },
+      "additionalProperties": false
+    },
+    "MDRCloudServices.MedinExport.Models.DigitalTransferOptions": {
+      "type": "object",
+      "properties": {
+        "online": {
+          "$ref": "#/definitions/MDRCloudServices.MedinExport.Models.Online"
+        }
+      },
+      "additionalProperties": false
+    },
+    "MDRCloudServices.MedinExport.Models.Distance": {
+      "type": "object",
+      "properties": {
+        "distanceText": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "distanceUnit": {
+          "type": "string",
+          "x-nullable": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "MDRCloudServices.MedinExport.Models.DistributionFormat": {
+      "type": "object",
+      "properties": {
+        "mdFormats": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/MDRCloudServices.MedinExport.Models.MdFormat"
+          },
+          "x-nullable": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "MDRCloudServices.MedinExport.Models.DistributionInformation": {
+      "type": "object",
+      "properties": {
+        "distributions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/MDRCloudServices.MedinExport.Models.MdDistribution"
+          },
+          "x-nullable": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "MDRCloudServices.MedinExport.Models.EndDate": {
+      "type": "object",
+      "properties": {
+        "indeterminatePosition": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "text": {
+          "type": "string",
+          "x-nullable": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "MDRCloudServices.MedinExport.Models.ExExtent": {
+      "type": "object",
+      "properties": {
+        "geographicElements": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/MDRCloudServices.MedinExport.Models.GeographicElement"
+          },
+          "x-nullable": true
+        },
+        "temporalExtent": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/MDRCloudServices.MedinExport.Models.TemporalExtent"
+          },
+          "x-nullable": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "MDRCloudServices.MedinExport.Models.Extent": {
+      "type": "object",
+      "properties": {
+        "exExtent": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/MDRCloudServices.MedinExport.Models.ExExtent"
+          },
+          "x-nullable": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "MDRCloudServices.MedinExport.Models.FileIdentifier": {
+      "type": "object",
+      "properties": {
+        "characterString": {
+          "type": "string",
+          "x-nullable": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "MDRCloudServices.MedinExport.Models.GcoDate": {
+      "type": "object",
+      "properties": {
+        "date": {
+          "type": "string",
+          "x-nullable": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "MDRCloudServices.MedinExport.Models.GeographicCitation": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "$ref": "#/definitions/MDRCloudServices.MedinExport.Models.CharacterString"
+        },
+        "date": {
+          "$ref": "#/definitions/MDRCloudServices.MedinExport.Models.CitationDate"
+        },
+        "edition": {
+          "$ref": "#/definitions/MDRCloudServices.MedinExport.Models.CharacterString"
+        }
+      },
+      "additionalProperties": false
+    },
+    "MDRCloudServices.MedinExport.Models.GeographicDescription": {
+      "type": "object",
+      "properties": {
+        "identifier": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/MDRCloudServices.MedinExport.Models.GeographicIdentifier"
+          },
+          "x-nullable": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "MDRCloudServices.MedinExport.Models.GeographicElement": {
+      "type": "object",
+      "properties": {
+        "boundingBox": {
+          "$ref": "#/definitions/MDRCloudServices.MedinExport.Models.BoundingBox"
+        },
+        "geographicDescription": {
+          "$ref": "#/definitions/MDRCloudServices.MedinExport.Models.GeographicDescription"
+        }
+      },
+      "additionalProperties": false
+    },
+    "MDRCloudServices.MedinExport.Models.GeographicIdentifier": {
+      "type": "object",
+      "properties": {
+        "citation": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/MDRCloudServices.MedinExport.Models.GeographicCitation"
+          },
+          "x-nullable": true
+        },
+        "code": {
+          "$ref": "#/definitions/MDRCloudServices.MedinExport.Models.Anchor"
+        }
+      },
+      "additionalProperties": false
+    },
+    "MDRCloudServices.MedinExport.Models.HierarchyLevel": {
+      "type": "object",
+      "properties": {
+        "resourceType": {
+          "$ref": "#/definitions/MDRCloudServices.MedinExport.Models.VocabularyItem"
+        }
+      },
+      "additionalProperties": false
+    },
+    "MDRCloudServices.MedinExport.Models.IdentificationBase": {
+      "type": "object",
+      "properties": {
+        "citation": {
+          "$ref": "#/definitions/MDRCloudServices.MedinExport.Models.Citation"
+        },
+        "abstract": {
+          "$ref": "#/definitions/MDRCloudServices.MedinExport.Models.CharacterString"
+        },
+        "pointsOfContact": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/MDRCloudServices.MedinExport.Models.PointOfContact"
+          },
+          "x-nullable": true
+        },
+        "frequencyOfUpdate": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/MDRCloudServices.MedinExport.Models.ResourceMaintenance"
+          },
+          "x-nullable": true
+        },
+        "keywords": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/MDRCloudServices.MedinExport.Models.DescriptiveKeywords"
+          },
+          "x-nullable": true
+        },
+        "resourceConstraints": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/MDRCloudServices.MedinExport.Models.ResourceConstraints"
+          },
+          "x-nullable": true
+        },
+        "spatialRepresentationType": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/MDRCloudServices.MedinExport.Models.VocabularyItem"
+          },
+          "x-nullable": true
+        },
+        "spatialResolution": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/MDRCloudServices.MedinExport.Models.SpatialResolution"
+          },
+          "x-nullable": true
+        },
+        "languages": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/MDRCloudServices.MedinExport.Models.Language"
+          },
+          "x-nullable": true
+        },
+        "topicCategories": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/MDRCloudServices.MedinExport.Models.TopicCategory"
+          },
+          "x-nullable": true
+        },
+        "extent": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/MDRCloudServices.MedinExport.Models.Extent"
+          },
+          "x-nullable": true
+        },
+        "operatesOn": {
+          "$ref": "#/definitions/MDRCloudServices.MedinExport.Models.Anchor"
+        },
+        "spatialServiceType": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "x-nullable": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "MDRCloudServices.MedinExport.Models.IdentificationInfo": {
+      "type": "object",
+      "properties": {
+        "dataIdentification": {
+          "$ref": "#/definitions/MDRCloudServices.MedinExport.Models.IdentificationBase"
+        },
+        "serviceIdentification": {
+          "$ref": "#/definitions/MDRCloudServices.MedinExport.Models.IdentificationBase"
+        }
+      },
+      "additionalProperties": false
+    },
+    "MDRCloudServices.MedinExport.Models.Identifier": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "x-nullable": true
+        },
+        "codeSpace": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "x-nullable": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "MDRCloudServices.MedinExport.Models.Keywords": {
+      "type": "object",
+      "properties": {
+        "keywordList": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/MDRCloudServices.MedinExport.Models.AnchorWrapper"
+          },
+          "x-nullable": true
+        },
+        "thesaurus": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/MDRCloudServices.MedinExport.Models.Thesaurus"
+          },
+          "x-nullable": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "MDRCloudServices.MedinExport.Models.Language": {
+      "type": "object",
+      "properties": {
+        "languageCode": {
+          "$ref": "#/definitions/MDRCloudServices.MedinExport.Models.VocabularyItem"
+        }
+      },
+      "additionalProperties": false
+    },
+    "MDRCloudServices.MedinExport.Models.LegalConstraints": {
+      "type": "object",
+      "properties": {
+        "accessConstraints": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/MDRCloudServices.MedinExport.Models.VocabularyItem"
+          },
+          "x-nullable": true
+        },
+        "useConstraints": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/MDRCloudServices.MedinExport.Models.VocabularyItem"
+          },
+          "x-nullable": true
+        },
+        "otherConstraints": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/MDRCloudServices.MedinExport.Models.Anchor"
+          },
+          "x-nullable": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "MDRCloudServices.MedinExport.Models.LevelDescription": {
+      "type": "object",
+      "properties": {
+        "description": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/MDRCloudServices.MedinExport.Models.CharacterString"
+          },
+          "x-nullable": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "MDRCloudServices.MedinExport.Models.Lineage": {
+      "type": "object",
+      "properties": {
+        "statement": {
+          "$ref": "#/definitions/MDRCloudServices.MedinExport.Models.CharacterString"
+        }
+      },
+      "additionalProperties": false
+    },
+    "MDRCloudServices.MedinExport.Models.MdDistribution": {
+      "type": "object",
+      "properties": {
+        "format": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/MDRCloudServices.MedinExport.Models.DistributionFormat"
+          },
+          "x-nullable": true
+        },
+        "transferOptions": {
+          "$ref": "#/definitions/MDRCloudServices.MedinExport.Models.TransferOptions"
+        }
+      },
+      "additionalProperties": false
+    },
+    "MDRCloudServices.MedinExport.Models.MdFormat": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "$ref": "#/definitions/MDRCloudServices.MedinExport.Models.AnchorWrapper"
+        },
+        "version": {
+          "$ref": "#/definitions/MDRCloudServices.MedinExport.Models.Version"
+        }
+      },
+      "additionalProperties": false
+    },
+    "MDRCloudServices.MedinExport.Models.Metadata": {
+      "type": "object",
+      "properties": {
+        "fileIdentifier": {
+          "$ref": "#/definitions/MDRCloudServices.MedinExport.Models.FileIdentifier"
+        },
+        "langauge": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/MDRCloudServices.MedinExport.Models.VocabularyItem"
+          },
+          "x-nullable": true
+        },
+        "parentId": {
+          "$ref": "#/definitions/MDRCloudServices.MedinExport.Models.CharacterString"
+        },
+        "hierarchyLevel": {
+          "$ref": "#/definitions/MDRCloudServices.MedinExport.Models.HierarchyLevel"
+        },
+        "hierarchyLevelName": {
+          "$ref": "#/definitions/MDRCloudServices.MedinExport.Models.CharacterString"
+        },
+        "contact": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/MDRCloudServices.MedinExport.Models.ResponsibleParty"
+          },
+          "x-nullable": true
+        },
+        "date": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "x-nullable": true
+        },
+        "referenceSystemInfo": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/MDRCloudServices.MedinExport.Models.ReferenceSystemInfo"
+          },
+          "x-nullable": true
+        },
+        "identificationInfo": {
+          "$ref": "#/definitions/MDRCloudServices.MedinExport.Models.IdentificationInfo"
+        },
+        "distributionInfo": {
+          "$ref": "#/definitions/MDRCloudServices.MedinExport.Models.DistributionInformation"
+        },
+        "dataQualityInfo": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/MDRCloudServices.MedinExport.Models.DataQualityInfo"
+          },
+          "x-nullable": true
+        },
+        "standardName": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/MDRCloudServices.MedinExport.Models.Anchor"
+          },
+          "x-nullable": true
+        },
+        "version": {
+          "$ref": "#/definitions/MDRCloudServices.MedinExport.Models.CharacterString"
+        }
+      },
+      "additionalProperties": false
+    },
+    "MDRCloudServices.MedinExport.Models.Online": {
+      "type": "object",
+      "properties": {
+        "onlineResource": {
+          "$ref": "#/definitions/MDRCloudServices.MedinExport.Models.OnlineResource"
+        }
+      },
+      "additionalProperties": false
+    },
+    "MDRCloudServices.MedinExport.Models.OnlineResource": {
+      "type": "object",
+      "properties": {
+        "linkage": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "x-nullable": true
+        },
+        "resourceName": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "x-nullable": true
+        },
+        "resourceFunction": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/MDRCloudServices.MedinExport.Models.VocabularyItem"
+          },
+          "x-nullable": true
+        },
+        "resourceDescription": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "x-nullable": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "MDRCloudServices.MedinExport.Models.PointOfContact": {
+      "type": "object",
+      "properties": {
+        "responsibleParty": {
+          "$ref": "#/definitions/MDRCloudServices.MedinExport.Models.ResponsibleParty"
+        }
+      },
+      "additionalProperties": false
+    },
+    "MDRCloudServices.MedinExport.Models.ReferenceSystemIdentifier": {
+      "type": "object",
+      "properties": {
+        "identifier": {
+          "$ref": "#/definitions/MDRCloudServices.MedinExport.Models.RsIdentifier"
+        }
+      },
+      "additionalProperties": false
+    },
+    "MDRCloudServices.MedinExport.Models.ReferenceSystemInfo": {
+      "type": "object",
+      "properties": {
+        "referenceSystemIdentifier": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/MDRCloudServices.MedinExport.Models.ReferenceSystemIdentifier"
+          },
+          "x-nullable": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "MDRCloudServices.MedinExport.Models.ResourceConstraints": {
+      "type": "object",
+      "properties": {
+        "legalConstraints": {
+          "$ref": "#/definitions/MDRCloudServices.MedinExport.Models.LegalConstraints"
+        }
+      },
+      "additionalProperties": false
+    },
+    "MDRCloudServices.MedinExport.Models.ResourceMaintenance": {
+      "type": "object",
+      "properties": {
+        "updateFrequency": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/MDRCloudServices.MedinExport.Models.VocabularyItem"
+          },
+          "x-nullable": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "MDRCloudServices.MedinExport.Models.ResponsibleParty": {
+      "type": "object",
+      "properties": {
+        "organisationName": {
+          "$ref": "#/definitions/MDRCloudServices.MedinExport.Models.CharacterString"
+        },
+        "contactInfo": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/MDRCloudServices.MedinExport.Models.ContactInformation"
+          },
+          "x-nullable": true
+        },
+        "role": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/MDRCloudServices.MedinExport.Models.VocabularyItem"
+          },
+          "x-nullable": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "MDRCloudServices.MedinExport.Models.RsIdentifier": {
+      "type": "object",
+      "properties": {
+        "authority": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/MDRCloudServices.MedinExport.Models.Authority"
+          },
+          "x-nullable": true
+        },
+        "code": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/MDRCloudServices.MedinExport.Models.Anchor"
+          },
+          "x-nullable": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "MDRCloudServices.MedinExport.Models.Scope": {
+      "type": "object",
+      "properties": {
+        "level": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/MDRCloudServices.MedinExport.Models.VocabularyItem"
+          },
+          "x-nullable": true
+        },
+        "levelDescription": {
+          "$ref": "#/definitions/MDRCloudServices.MedinExport.Models.LevelDescription"
+        }
+      },
+      "additionalProperties": false
+    },
+    "MDRCloudServices.MedinExport.Models.SpatialResolution": {
+      "type": "object",
+      "properties": {
+        "distance": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/MDRCloudServices.MedinExport.Models.Distance"
+          },
+          "x-nullable": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "MDRCloudServices.MedinExport.Models.Telephone": {
+      "type": "object",
+      "properties": {
+        "number": {
+          "$ref": "#/definitions/MDRCloudServices.MedinExport.Models.CharacterString"
+        }
+      },
+      "additionalProperties": false
+    },
+    "MDRCloudServices.MedinExport.Models.TemporalExtent": {
+      "type": "object",
+      "properties": {
+        "timePeriod": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/MDRCloudServices.MedinExport.Models.TimePeriod"
+          },
+          "x-nullable": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "MDRCloudServices.MedinExport.Models.Thesaurus": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "$ref": "#/definitions/MDRCloudServices.MedinExport.Models.CharacterString"
+        },
+        "date": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/MDRCloudServices.MedinExport.Models.ThesaurusDate"
+          },
+          "x-nullable": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "MDRCloudServices.MedinExport.Models.ThesaurusDate": {
+      "type": "object",
+      "properties": {
+        "date": {
+          "$ref": "#/definitions/MDRCloudServices.MedinExport.Models.GcoDate"
+        },
+        "dateType": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/MDRCloudServices.MedinExport.Models.VocabularyItem"
+          },
+          "x-nullable": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "MDRCloudServices.MedinExport.Models.TimePeriod": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "beginPosition": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "endPosition": {
+          "$ref": "#/definitions/MDRCloudServices.MedinExport.Models.EndDate"
+        }
+      },
+      "additionalProperties": false
+    },
+    "MDRCloudServices.MedinExport.Models.TopicCategory": {
+      "type": "object",
+      "properties": {
+        "category": {
+          "type": "string",
+          "x-nullable": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "MDRCloudServices.MedinExport.Models.TransferOptions": {
+      "type": "object",
+      "properties": {
+        "digitalTransferOptions": {
+          "$ref": "#/definitions/MDRCloudServices.MedinExport.Models.DigitalTransferOptions"
+        }
+      },
+      "additionalProperties": false
+    },
+    "MDRCloudServices.MedinExport.Models.Version": {
+      "type": "object",
+      "properties": {
+        "nilReason": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "versionString": {
+          "type": "string",
+          "x-nullable": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "MDRCloudServices.MedinExport.Models.VocabularyItem": {
+      "type": "object",
+      "properties": {
+        "codeList": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "codeListValue": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "value": {
+          "type": "string",
+          "x-nullable": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "MDRCloudServices.Services.Handlers.Holdings.ExploreHoldingSummary": {
+      "type": "object",
+      "properties": {
+        "holdingId": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "title": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "category": {
+          "type": "string",
+          "x-nullable": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "MDRCloudServices.Services.Handlers.Recordsets.GetFeaturesAtPointQuery": {
+      "type": "object",
+      "properties": {
+        "x": {
+          "type": "number",
+          "format": "double"
+        },
+        "y": {
+          "type": "number",
+          "format": "double"
+        },
+        "recordsets": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "x-nullable": true
+        },
+        "zoom": {
+          "type": "integer",
+          "format": "int32"
+        }
+      },
+      "additionalProperties": false
+    },
+    "MDRCloudServices.Services.Models.AppOptions": {
+      "type": "object",
+      "properties": {
+        "resourceLocatorFormat": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "adminEmailAddress": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "adminRole": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "externalSchema": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "uiUri": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "buildNumber": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "database": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "publicApiUri": {
+          "type": "string",
+          "x-nullable": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "MDRCloudServices.Services.Models.DatabaseStatus": {
+      "type": "object",
+      "properties": {
+        "ableToConnect": {
+          "type": "boolean"
+        },
+        "counts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/MDRCloudServices.DataLayer.Models.Views.DatabaseCount"
+          },
+          "x-nullable": true
+        },
+        "ableToExtractCounts": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "MDRCloudServices.Services.Models.FeedbackAnswer": {
+      "type": "object",
+      "properties": {
+        "question": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "answers": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "x-nullable": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "MDRCloudServices.Services.Models.FeedbackForm": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/MDRCloudServices.Services.Models.FeedbackQuestionBase"
+          },
+          "x-nullable": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "MDRCloudServices.Services.Models.FeedbackQuestionBase": {
+      "type": "object",
+      "properties": {
+        "question": {
+          "type": "string",
+          "x-nullable": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "MDRCloudServices.Services.Models.LinkedPageWithFeedback`1[[System.Object, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]": {
+      "type": "object",
+      "properties": {
+        "currentPage": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "totalPages": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "totalItems": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "itemsPerPage": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "items": {
+          "type": "array",
+          "items": { },
+          "x-nullable": true
+        },
+        "links": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/definitions/MDRCloudServices.DataLayer.Models.ServiceLink"
+          },
+          "x-nullable": true
+        },
+        "feedback": {
+          "type": "string",
+          "x-nullable": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "MDRCloudServices.Services.Models.RecordsetCounts": {
+      "type": "object",
+      "properties": {
+        "total": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "broken": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "missing": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "orphaned": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "intact": {
+          "type": "integer",
+          "format": "int32"
+        }
+      },
+      "additionalProperties": false
+    },
+    "MDRCloudServices.Services.Models.ServiceStatus": {
+      "type": "object",
+      "properties": {
+        "location": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "responseCount": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "responseTime": {
+          "type": "string",
+          "format": "date-span"
+        },
+        "responseSize": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "responseCode": {
+          "$ref": "#/definitions/System.Net.HttpStatusCode"
+        },
+        "responseStatus": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "ableToConnect": {
+          "type": "boolean"
+        },
+        "failure": {
+          "type": "string",
+          "x-nullable": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "MDRCloudServices.Services.Models.StatusResponse": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "memoryUsage": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "options": {
+          "$ref": "#/definitions/MDRCloudServices.Services.Models.AppOptions"
+        }
+      },
+      "additionalProperties": false
+    },
+    "MDRCloudServices.Services.Models.StorageStatus": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "type": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "ableToConnect": {
+          "type": "boolean"
+        },
+        "externallyAccessible": {
+          "type": "boolean"
+        },
+        "recordsetNumbers": {
+          "$ref": "#/definitions/MDRCloudServices.Services.Models.RecordsetCounts"
+        },
+        "brokenRecordsets": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "x-nullable": true
+        },
+        "missingTables": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "x-nullable": true
+        },
+        "orphanedTables": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "x-nullable": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "Microsoft.AspNetCore.Mvc.ViewEngines.IViewEngine": {
+      "type": "object",
+      "additionalProperties": false
+    },
+    "Microsoft.AspNetCore.Mvc.ViewResult": {
+      "type": "object",
+      "properties": {
+        "statusCode": {
+          "type": "integer",
+          "format": "int32",
+          "x-nullable": true
+        },
+        "viewName": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "model": {
+          "readOnly": true,
+          "x-nullable": true
+        },
+        "viewData": {
+          "type": "object",
+          "additionalProperties": { },
+          "x-nullable": true
+        },
+        "tempData": {
+          "type": "object",
+          "additionalProperties": { },
+          "x-nullable": true
+        },
+        "viewEngine": {
+          "$ref": "#/definitions/Microsoft.AspNetCore.Mvc.ViewEngines.IViewEngine"
+        },
+        "contentType": {
+          "type": "string",
+          "x-nullable": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "NPoco.Page`1[[MDRCloudServices.DataLayer.Models.Views.HoldingList, MDRCloudServices.DataLayer, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]": {
+      "type": "object",
+      "properties": {
+        "currentPage": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "totalPages": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "totalItems": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "itemsPerPage": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/MDRCloudServices.DataLayer.Models.Views.HoldingList"
+          },
+          "x-nullable": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "System.Net.HttpStatusCode": {
+      "type": "integer",
+      "format": "int32",
+      "enum": [
+        100,
+        101,
+        102,
+        103,
+        200,
+        201,
+        202,
+        203,
+        204,
+        205,
+        206,
+        207,
+        208,
+        226,
+        300,
+        301,
+        302,
+        303,
+        304,
+        305,
+        306,
+        307,
+        308,
+        400,
+        401,
+        402,
+        403,
+        404,
+        405,
+        406,
+        407,
+        408,
+        409,
+        410,
+        411,
+        412,
+        413,
+        414,
+        415,
+        416,
+        417,
+        421,
+        422,
+        423,
+        424,
+        426,
+        428,
+        429,
+        431,
+        451,
+        500,
+        501,
+        502,
+        503,
+        504,
+        505,
+        506,
+        507,
+        508,
+        510,
+        511
+      ]
+    }
+  },
+  "tags": [
+    {
+      "name": "AutoSuggest",
+      "description": "Data for populating auto suggest fields"
+    },
+    {
+      "name": "BlackList",
+      "description": "API for updating black listed IP addresses for action log"
+    },
+    {
+      "name": "DataJson"
+    },
+    {
+      "name": "Empty",
+      "description": "Dummy controller with a dummy endpoint used for testing"
+    },
+    {
+      "name": "Endpoints",
+      "description": "Provides the endpoints for system-wide operations that the user is entitled to use"
+    },
+    {
+      "name": "Explore",
+      "description": "List of holdings for data hub explore page"
+    },
+    {
+      "name": "Export",
+      "description": "Export recordset data"
+    },
+    {
+      "name": "Feedback",
+      "description": "Actions related to configuring and collecting user feedback"
+    },
+    {
+      "name": "Field Types",
+      "description": "Definition of types of fields that can be included in recordsets"
+    },
+    {
+      "name": "Fields",
+      "description": "Definition recordset fields"
+    },
+    {
+      "name": "Filters",
+      "description": "Filters for data in recordsets"
+    },
+    {
+      "name": "Grids",
+      "description": "Actions related to spatial grid system"
+    },
+    {
+      "name": "Historic Holdings and Recordsets"
+    },
+    {
+      "name": "Holding Types",
+      "description": "Holding type definition"
+    },
+    {
+      "name": "Holdings",
+      "description": "Actions related to holdings"
+    },
+    {
+      "name": "Keywords",
+      "description": "Actions related to keywords"
+    },
+    {
+      "name": "Licences",
+      "description": "Definition of licences for recordset data"
+    },
+    {
+      "name": "Locations",
+      "description": "Functions related to storage database locations"
+    },
+    {
+      "name": "Map",
+      "description": "WMS Support for recordsets"
+    },
+    {
+      "name": "Map Overlays",
+      "description": "Define overlays that can be displayed on the map"
+    },
+    {
+      "name": "Property",
+      "description": "Definition of properties that can be included in holding types"
+    },
+    {
+      "name": "Recordsets",
+      "description": "Actions related to recordsets and data"
+    },
+    {
+      "name": "Rss"
+    },
+    {
+      "name": "Statistics",
+      "description": "Statistics on the number of holdings and recordsets"
+    },
+    {
+      "name": "Status",
+      "description": "System status reports"
+    },
+    {
+      "name": "Vocabularies",
+      "description": "Define vocabularies that are used for predefined holding property types"
+    },
+    {
+      "name": "WAF",
+      "description": "WAF endpoints for data harvesters"
+    },
+    {
+      "name": "XML Export",
+      "description": "Export holding in XML format"
+    }
+  ]
+}

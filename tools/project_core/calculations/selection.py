@@ -1,6 +1,6 @@
 """One-action, serialized model selection; no scientific engine runs or mapping guesses."""
 import copy,json,os,shutil,tempfile,subprocess
-from contextlib import contextmanager
+from contextlib import nullcontext
 from pathlib import Path
 from tools.project_core.registry.discovery import resolve_model,discover_models,project_root,region_directory
 from tools.project_core.registry.writes import central_lock
@@ -13,7 +13,7 @@ def _current_code_identity(root,model_dir,flags=None):
     if isinstance(flags,str):
         try:flags=json.loads(flags)
         except ValueError:flags=None
-    if isinstance(flags,dict) and flags.get('calculation_engine_upgrade')=='ee_floor_v1':
+    if isinstance(flags,dict) and (flags.get('engine_sources') or flags.get('calculation_engine_upgrade')=='ee_floor_v1'):
         from tools.scientific_helpers.sppr.method_coverage import engine_identity
         return {name:value for name,value in engine_identity(flags,Path(model_dir)/'model.json').items()
                 if name!='create_PPRS_excel.py'}
@@ -46,7 +46,7 @@ def _clear_model(book):
         if table in book.get('Diagnostics',{}):book['Diagnostics'][table]=(book['Diagnostics'][table][0],[])
     if 'Ratios' in book.get('PPR–NPP',{}):
         h,r=book['PPR–NPP']['Ratios'];book['PPR–NPP']['Ratios']=(h,[row for row in r if not row[0]])
-    for key in ['results_model_id','results_model_sha256','effective_loader_flags','sppr_configuration','sppr_engine_hashes']:set_setting(book,key,None)
+    for key in ['results_model_id','results_model_sha256','results_source_sha256','effective_loader_flags','sppr_configuration','sppr_engine_hashes']:set_setting(book,key,None)
     set_setting(book,'production_eligible',False)
 
 def available_models(region, central):
@@ -71,25 +71,26 @@ def _publish(root,units):
     from tools.project_core.maps.build_html import build
     build(root/'Project.xlsx',only_units=set(units),lock_held=True)
 
-def refresh_region(root,region_workbook,*,publisher=None):
+def refresh_region(root,region_workbook,*,publisher=None,lock_held=False,selection=None,prepare_coverage=True):
     root=Path(root).resolve();path=Path(region_workbook).resolve()
     if path.is_dir():path=path/(path.name+'.xlsx')
     if not path.is_relative_to(root/'regions'):raise ValueError('Regional workbook must be inside project regions')
     source_hashes={path:sha(path),root/'Project.xlsx':sha(root/'Project.xlsx')}
-    original=read_book(path);o=overview(original);selected=o.get('selected_model_id')
-    if not o.get('selection_rationale'):raise ValueError('Enter selection_rationale in regional Overview')
+    original=read_book(path);o=overview(original)
+    selected,rationale=selection if selection is not None else (o.get('selected_model_id'),o.get('selection_rationale'))
+    if not rationale:raise ValueError('Enter selection_rationale in regional Overview')
     model=resolve_model(path.parent,selected);source_hashes[model]=sha(model);data=json.loads(model.read_text(encoding='utf-8-sig'))
     if not isinstance(data,dict) or not isinstance(data.get('group'),list) or not data['group']:raise ValueError('Canonical JSON is not a supported Ecopath group export')
     group_ids=[str(g.get('group_seq')) for g in data['group']]
     if len(set(group_ids))!=len(group_ids) or any(g=='None' for g in group_ids):raise ValueError('Canonical JSON has missing or duplicate group identity')
-    central=read_book(root/'Project.xlsx')
+    central=read_book(root/'Project.xlsx',sheets=['Models & coverage'])
     registered=[r for r in records(central,'Models & coverage','Models') if (r.get('unit_id'),r.get('model_id'))==(o.get('unit_id'),selected)]
     if len(registered)!=1:raise ValueError('Register this exact regional model once in Project.xlsx; missing or duplicate metadata')
     if any(sha(p)!=value for p,value in source_hashes.items()):raise ValueError('Inputs changed while reading refresh preflight; reread the current workbook')
     model_dirs={model.parent}
     if o.get('results_model_id'):
         model_dirs.add(resolve_model(path.parent,o['results_model_id']).parent)
-    with central_lock(root),publication_transaction(root,[path],model_dirs,model_pairs={(o['unit_id'],selected)}) as publication:
+    with (nullcontext() if lock_held else central_lock(root)),publication_transaction(root,[path],model_dirs,model_pairs={(o['unit_id'],selected)}) as publication:
         try:
             if any(sha(p)!=value for p,value in source_hashes.items()):raise ValueError('Inputs changed during refresh preflight')
             outgoing=o.get('results_model_id')
@@ -106,7 +107,11 @@ def refresh_region(root,region_workbook,*,publisher=None):
                         for key in ['effective_flags','code_identity','provenance_status']:
                             identity[key]=saved.get(key)
                 save_snapshot(path,outgoing_model.parent,result_identity=identity)
-            book=copy.deepcopy(original);set_setting(book,'model_path',model.relative_to(path.parent).as_posix())
+            book=copy.deepcopy(original)
+            if selection is not None:
+                set_setting(book,'selected_model_id',selected)
+                set_setting(book,'selection_rationale',rationale)
+            set_setting(book,'model_path',model.relative_to(path.parent).as_posix())
             book.setdefault('Overview',{})['Available models']=available_models(path.parent,central)
             unchanged=outgoing==selected and o.get('results_model_sha256')==sha(model) and o.get('calculation_input_sha256')==input_hash(book) and o.get('calculation_result_sha256')==result_hash(book)
             pinned_path=model.parent/'results/result_manifest.json'
@@ -131,9 +136,12 @@ def refresh_region(root,region_workbook,*,publisher=None):
                     set_setting(book,'results_model_id',selected);set_setting(book,'results_model_sha256',sha(model))
                     set_setting(book,'effective_loader_flags',compatibility['manifest']['effective_flags'])
                     set_setting(book,'sppr_engine_hashes',compatibility['manifest']['code_identity'])
+                    set_setting(book,'results_source_sha256',compatibility['manifest']['coefficient_source_sha256'])
                     # Recalculate regional arithmetic only. The engine is never invoked.
                     oldclassic=copy.deepcopy(original.get('Classic PPR',{}))
                     saved_book=compatibility['book'];saved_settings=overview(saved_book)
+                    if saved_settings.get('source_note'):
+                        set_setting(book,'source_note',saved_settings['source_note'])
                     cached_fresh=saved_settings.get('calculation_input_sha256')==input_hash(saved_book) and saved_settings.get('calculation_result_sha256')==result_hash(saved_book)
                     if dependencies(book)==dependencies(saved_book) and cached_fresh:
                         set_setting(book,'calculation_input_sha256',input_hash(book))
@@ -150,16 +158,23 @@ def refresh_region(root,region_workbook,*,publisher=None):
             if sha(path)!=source_hashes[path] or sha(root/'Project.xlsx')!=source_hashes[root/'Project.xlsx']:raise ValueError('Authoritative workbooks changed during refresh; current edits preserved')
             update_book(path,book)
             # Derived registry fields preserve every centrally authored metadata cell.
-            central=read_book(root/'Project.xlsx');h,r=central['Models & coverage']['Models']
+            h,r=central['Models & coverage']['Models']
+            canonical=discover_models(path.parent)
+            paths_changed=False
             for row in r:
                 record=dict(zip(h,row))
-                if record.get('unit_id')==o['unit_id'] and record.get('model_id') in discover_models(path.parent):
-                    if 'model_path' in h:row[h.index('model_path')]=resolve_model(path.parent,record['model_id']).relative_to(root).as_posix()
-            update_book(root/'Project.xlsx',central)
+                if record.get('unit_id')==o['unit_id'] and record.get('model_id') in canonical and 'model_path' in h:
+                    expected_path=canonical[record['model_id']].relative_to(root).as_posix()
+                    if record.get('model_path')!=expected_path:
+                        row[h.index('model_path')]=expected_path
+                        paths_changed=True
+            if paths_changed:update_book(root/'Project.xlsx',central)
             publication.checkpoint([path,root/'Project.xlsx'])
-            from tools.project_core.calculations.coverage import ensure_validated_coverage
-            coverage=ensure_validated_coverage(root,lock_held=True,model_pairs={(o['unit_id'],selected)})
-            publication.checkpoint(coverage.get('written_paths',coverage.get('written_region_paths',[])),fingerprints=coverage.get('written_hashes'))
+            coverage={'changed_units':[]}
+            if prepare_coverage:
+                from tools.project_core.calculations.coverage import ensure_validated_coverage
+                coverage=ensure_validated_coverage(root,lock_held=True,model_pairs={(o['unit_id'],selected)})
+                publication.checkpoint(coverage.get('written_paths',coverage.get('written_region_paths',[])),fingerprints=coverage.get('written_hashes'))
             changed_units={o['unit_id'],*coverage['changed_units']}
             changed_paths=[region_directory(root,unit)/(unit+'.xlsx') for unit in sorted(changed_units)]
             book=read_book(path)

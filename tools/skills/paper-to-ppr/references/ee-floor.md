@@ -4,7 +4,7 @@ Read this reference when constructing, migrating, diagnosing or reviewing an EE-
 
 ## One transformation after audited initialization
 
-`PPRCalculator(...)` and `PPRCalculator.from_modeldata(...)` default to `use_ee_floor=True, ee_floor=0.1`. Explicit `use_ee_floor=False` preserves the previous audited numerical behavior. The threshold must be a finite number in `[0, 1]`, even when OFF; Boolean thresholds are rejected. These are constructor settings, not per-SPPR-method settings. Complete the candidate's recorded loading, diet handling and optional LIM first, then apply the floor once to that completed runtime state.
+`PPRCalculator(...)` and `PPRCalculator.from_modeldata(...)` default to `use_ee_floor=True, ee_floor=0.1`. The threshold must be a finite number in `[0, 1]`, even when OFF; Boolean thresholds are rejected. Complete the candidate's recorded loading, diet handling and optional LIM first. For new calculators, apply the enabled [GE floor](../../../../explainers/model_loading.md#ge-floor) before evaluating EE eligibility. Use `use_ee_floor=False` to disable the EE stage independently.
 
 `from_dict(..., use_ee_floor=None, ee_floor=None)` preserves an existing completed state's configuration, otherwise defaults to ON at 0.1. `apply_ee_floor(...)` returns the calculator: repeating the same configuration is a no-op, and changing it restores the saved pre-floor state before applying the new configuration. Never compound the transformation or rerun an archived loader on already transformed state.
 
@@ -15,10 +15,11 @@ For each eligible group, with `P` unchanged:
 ```text
 EE_effective = max(EE_before_floor, ee_floor)
 M0_effective = P * (1 - EE_effective)
-external_mortality_export = M0_before_floor - M0_effective
+ee_floor_export = M0_before_floor - M0_effective
+external_mortality_export = ge_floor_export + ee_floor_export
 ```
 
-The new flow is an explicit hypothetical nonfishery sink. It is neither observed catch nor additional predation. Preserve living biomass, production, consumption, diets, predation, catch, respiration, egestion, living biomass accumulation and migration. Distinguish original `source_EE`/`source_M0`, completed `EE_before_floor`/`M0_before_floor`, effective EE/M0 and the external sink in the transformation ledger and provenance. Source and completed values may already differ through the audited loader. A raw independent source M0 may be absent or unknown; retain that missingness rather than claim every canonical model reported it.
+The EE stage adds its redirected mortality to the same hypothetical nonfishery sink as the GE stage. The EE stage preserves living biomass, production, consumption, diets, predation, catch, respiration, egestion, living biomass accumulation and migration. The EE ledger records only the EE contribution, while the runtime `external_mortality_export` records the combined flow. Distinguish original `source_EE`/`source_M0`, `EE_before_floor`/`M0_before_floor` immediately before the EE stage, and the final effective EE/M0. Retain missing source mortality where no independent source M0 is known.
 
 ## Close the accounting without inventing a source
 

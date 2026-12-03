@@ -688,6 +688,8 @@ def build_groups_table(model: PPRCalculator) -> pd.DataFrame:
     groups = model.get_groups_df()
     types = _group_type_map(model)
     groups.insert(1, "group_type", [types.get(int(s), "Regular") for s in groups.index])
+    if hasattr(model, 'ge_floor_export'):
+        groups['ge_floor_export'] = model.ge_floor_export
     groups.index.name = "seq"
     return groups
 
@@ -975,20 +977,23 @@ def _file_sha256(path) -> str:
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
-def _export_constructor(use_ee_floor: bool, ee_floor: float) -> dict:
+def _export_constructor(use_ee_floor: bool, ee_floor: float, *,
+                        use_ge_floor: bool = True, ge_floor: float = .03) -> dict:
     PPRCalculator.validate_ee_floor(use_ee_floor, ee_floor)
+    PPRCalculator.validate_ge_floor(use_ge_floor, ge_floor)
     settings = {name: parameter.default for name, parameter in
                 inspect.signature(PPRCalculator.from_modeldata).parameters.items()
                 if parameter.default is not inspect.Parameter.empty}
     settings.update(underdetermined=True, zero_biomass_accum=False, DC_tol=.001,
-                    normalize_DC=True, use_ee_floor=bool(use_ee_floor), ee_floor=float(ee_floor))
+                    normalize_DC=True, use_ee_floor=bool(use_ee_floor), ee_floor=float(ee_floor),
+                    use_ge_floor=bool(use_ge_floor), ge_floor=float(ge_floor))
     return settings
 
 
-def _export_identity(model_path, method_keys, mc_samples, use_ee_floor, ee_floor) -> dict:
+def _export_identity(model_path, method_keys, mc_samples, use_ee_floor, ee_floor, **ge_options) -> dict:
     """Bind resume to actual scientific inputs, settings, code and requested inventory."""
     engine = Path(__file__).resolve().parent
-    constructor = _export_constructor(use_ee_floor, ee_floor)
+    constructor = _export_constructor(use_ee_floor, ee_floor, **ge_options)
     return {'schema_version': 1, 'canonical_model_sha256': _file_sha256(model_path),
             'use_ee_floor': bool(use_ee_floor), 'ee_floor': float(ee_floor),
             'constructor': constructor,
@@ -1003,6 +1008,7 @@ def _record_execution(tables, model, identity):
         raise ValueError('Exported calculator settings differ from the requested execution identity')
     tables.notes.loc['execution_identity'] = [json.dumps(identity, sort_keys=True, allow_nan=False), 'recorded']
     tables.notes.loc['ee_floor_accounting'] = [json.dumps(model.ee_floor_info, sort_keys=True, allow_nan=False), 'recorded']
+    tables.notes.loc['ge_floor_accounting'] = [json.dumps(model.ge_floor_info, sort_keys=True, allow_nan=False), 'recorded']
 
 
 def _resume_matches(path, identity) -> bool:
@@ -1025,9 +1031,10 @@ def _resume_matches(path, identity) -> bool:
 
 
 def load_model(model_path: str, *, use_ee_floor: bool = True,
-               ee_floor: float = .1) -> tuple[PPRCalculator, str]:
+               ee_floor: float = .1, use_ge_floor: bool = True,
+               ge_floor: float = .03) -> tuple[PPRCalculator, str]:
     """Load one Ecopath JSON into a calculator, returning it with a human-readable label."""
-    constructor = _export_constructor(use_ee_floor, ee_floor)
+    constructor = _export_constructor(use_ee_floor, ee_floor, use_ge_floor=use_ge_floor, ge_floor=ge_floor)
     model_data = ModelData(model_path)
     model = PPRCalculator.from_modeldata(
         model_data, **constructor)
@@ -1069,7 +1076,8 @@ def write_model_excel(model_path: str, out_dir: str = DEFAULT_OUT_DIR, *,
                       method_keys: Optional[Sequence[str]] = None,
                       mc_samples: int = DEFAULT_MC_SAMPLES,
                       method_timeout: Optional[float] = DEFAULT_METHOD_TIMEOUT,
-                      use_ee_floor: bool = True, ee_floor: float = .1) -> str:
+                      use_ee_floor: bool = True, ee_floor: float = .1,
+                      use_ge_floor: bool = True, ge_floor: float = .03) -> str:
     """Build every table for one model JSON and write it to a single workbook.
 
     Args:
@@ -1083,13 +1091,14 @@ def write_model_excel(model_path: str, out_dir: str = DEFAULT_OUT_DIR, *,
         str: the path of the workbook written.
     """
     keys = list(ALL_METHOD_KEYS if method_keys is None else method_keys)
-    identity = _export_identity(model_path, keys, mc_samples, use_ee_floor, ee_floor)
-    model, label = load_model(model_path, use_ee_floor=use_ee_floor, ee_floor=ee_floor)
+    ge_options = {'use_ge_floor': use_ge_floor, 'ge_floor': ge_floor}
+    identity = _export_identity(model_path, keys, mc_samples, use_ee_floor, ee_floor, **ge_options)
+    model, label = load_model(model_path, use_ee_floor=use_ee_floor, ee_floor=ee_floor, **ge_options)
     tables = build_model_tables(model, method_keys=method_keys, mc_samples=mc_samples,
                                 model_label=label, source_file=os.path.basename(model_path),
                                 method_timeout=method_timeout)
     _record_execution(tables, model, identity)
-    if _export_identity(model_path, keys, mc_samples, use_ee_floor, ee_floor) != identity:
+    if _export_identity(model_path, keys, mc_samples, use_ee_floor, ee_floor, **ge_options) != identity:
         raise ValueError('Model or engine inputs changed during export')
     return write_tables_excel(tables, model_path, out_dir)
 
@@ -1425,7 +1434,8 @@ def run_directory(json_dir: str = DEFAULT_JSON_DIR, out_dir: str = DEFAULT_OUT_D
                   mc_samples: int = DEFAULT_MC_SAMPLES,
                   resume: bool = False,
                   method_timeout: Optional[float] = DEFAULT_METHOD_TIMEOUT,
-                  silent: bool = False, use_ee_floor: bool = True, ee_floor: float = .1) -> dict:
+                  silent: bool = False, use_ee_floor: bool = True, ee_floor: float = .1,
+                  use_ge_floor: bool = True, ge_floor: float = .03) -> dict:
     """Write one workbook per model JSON in `json_dir`, plus a run report.
 
     A model that cannot be loaded, a method that raises, and a method that runs past its time
@@ -1452,7 +1462,8 @@ def run_directory(json_dir: str = DEFAULT_JSON_DIR, out_dir: str = DEFAULT_OUT_D
         'entries'}.
     """
     keys = list(ALL_METHOD_KEYS if method_keys is None else method_keys)
-    _export_constructor(use_ee_floor, ee_floor)  # Validate even OFF or an empty directory.
+    ge_options = {'use_ge_floor': use_ge_floor, 'ge_floor': ge_floor}
+    _export_constructor(use_ee_floor, ee_floor, **ge_options)
     paths = sorted(str(p) for p in Path(json_dir).glob("*.json"))
     entries = []
 
@@ -1462,20 +1473,20 @@ def run_directory(json_dir: str = DEFAULT_JSON_DIR, out_dir: str = DEFAULT_OUT_D
             entry = {"source_file": os.path.basename(model_path)}
             existing = os.path.join(out_dir, Path(model_path).stem + ".xlsx")
             try:
-                identity = _export_identity(model_path, keys, mc_samples, use_ee_floor, ee_floor)
+                identity = _export_identity(model_path, keys, mc_samples, use_ee_floor, ee_floor, **ge_options)
                 if resume and os.path.exists(existing) and _resume_matches(existing, identity):
                     entry["skipped"] = True
                     entry["output"] = existing
                     entries.append(entry)
                     continue
-                model, label = load_model(model_path, use_ee_floor=use_ee_floor, ee_floor=ee_floor)
+                model, label = load_model(model_path, use_ee_floor=use_ee_floor, ee_floor=ee_floor, **ge_options)
                 entry["model_label"] = label
                 tables = build_model_tables(
                     model, method_keys=keys, mc_samples=mc_samples,
                     model_label=label, source_file=entry["source_file"],
                     method_timeout=method_timeout, runner=runner)
                 _record_execution(tables, model, identity)
-                if _export_identity(model_path, keys, mc_samples, use_ee_floor, ee_floor) != identity:
+                if _export_identity(model_path, keys, mc_samples, use_ee_floor, ee_floor, **ge_options) != identity:
                     raise ValueError('Model or engine inputs changed during export')
                 entry["output"] = write_tables_excel(tables, model_path, out_dir)
                 entry["issues"] = tables.issues
@@ -1546,15 +1557,19 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     floor.add_argument('--no-ee-floor', dest='use_ee_floor', action='store_false')
     parser.set_defaults(use_ee_floor=True)
     parser.add_argument('--ee-floor', type=float, default=.1)
+    parser.add_argument('--no-ge-floor', dest='use_ge_floor', action='store_false')
+    parser.add_argument('--ge-floor', type=float, default=.03)
     args = parser.parse_args(argv)
     try:
-        _export_constructor(args.use_ee_floor, args.ee_floor)
+        _export_constructor(args.use_ee_floor, args.ee_floor,
+                            use_ge_floor=args.use_ge_floor, ge_floor=args.ge_floor)
     except ValueError as error:
         parser.error(str(error))
     method_timeout = _pop_timeout_flag(['--timeout', args.timeout])
     json_dir, out_dir = args.json_dir, args.out_dir
     summary = run_directory(json_dir, out_dir, resume=args.resume, method_timeout=method_timeout,
-                            use_ee_floor=args.use_ee_floor, ee_floor=args.ee_floor)
+                            use_ee_floor=args.use_ee_floor, ee_floor=args.ee_floor,
+                            use_ge_floor=args.use_ge_floor, ge_floor=args.ge_floor)
     print(f"wrote {summary['n_written']}/{summary['n_models']} workbooks to {out_dir}")
     if summary["n_skipped"]:
         print(f"skipped {summary['n_skipped']} model(s) already present (--resume)")

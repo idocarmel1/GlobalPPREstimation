@@ -1,0 +1,19 @@
+{
+  "title": "6. Bound the footprint instead of choosing one correction",
+  "subtitle": "Find the smallest and largest resolved PPR allowed by the evidence and stated assumptions.",
+  "body_html": "<h2>Idea</h2>\n<p>Several fine versions may fit the same grouped model. Instead of choosing one, find the smallest and largest PPR they permit. Each version specifies variation in group TE and its assumed relationships with diet and catch. No predator–prey efficiency data are required.</p>\n<p>This is a range allowed by stated assumptions, not a confidence interval or the biological TE distribution itself.</p>\n\n<h2>Main equation</h2>\n<div class=\"equation\" data-tex=\"\\min_{\\text{allowed fine versions}}\\mathrm{PPR}\\ \\le\\ U\\ \\le\\ \\max_{\\text{allowed fine versions}}\\mathrm{PPR}\"></div>\n<p>The range contains the real target only if that target satisfies the assumptions defining the allowed versions.</p>\n\n<h2>How we would use it</h2>\n<p>Start with researcher-validated parents whose calculations pass the required checks. Preserve group mean TE, weighted by food intake, together with observed flows, catches and the same calculation settings. Check against <span data-tex=\"G\"></span>, <span data-tex=\"T\"></span> and <span data-tex=\"N\"></span> without counting their ratios as extra evidence.</p>\n<p>Compare ranges with diets fixed and with different allowed relationships between TE, diet and catch. Group TE distributions alone cannot identify these relationships. Missing taxon output shares may leave a very wide range.</p>\n<p>The benchmark <span data-tex=\"N(T/G)\"></span> is neither a guaranteed upper nor lower bound. Test <span data-tex=\"U/N&lt;T/G\"></span>, rather than require it.</p>\n<p>The smallest and largest values in a sample are not proved bounds: untested versions may fall outside them. Some allowed versions may have arbitrarily large PPR, preventing a finite upper bound. Test the proposed ranges against withheld detail from validated reference models. No models are run here.</p>\n\n<h2>Strength and limit</h2>\n<p>This shows what the available information rules out. The honest answer may be broad or unbounded. Report which assumptions matter and what additional observations would narrow the range.</p><section><h2>Its own result</h2><p>Define this method’s allowed fine webs directly from observations and explicit restrictions. Optimize over that set independently; do not use Method 4’s sampled webs as if they established extrema. Report an interval, possibly unbounded, and which assumptions make it valid. A midpoint is not automatically an estimated true PPR.</p><p>State this method’s catch coverage and global extrapolation separately. Compare its completed result with the other methods only afterward; no other method’s output is a required input.</p></section>",
+  "sources": [
+    {
+      "label": "Current TE, source accounting and diagnostics",
+      "href": "../../../../tools/scientific_code/PPREstimation/PPRCalculator.py"
+    },
+    {
+      "label": "Model assumptions and effective runtime state",
+      "href": "../../../../explainers/model_loading.md"
+    },
+    {
+      "label": "van Oevelen et al.: sets of admissible food-web flows",
+      "href": "https://link.springer.com/article/10.1007/s10021-009-9297-6"
+    }
+  ]
+}

@@ -1,0 +1,558 @@
+{
+  "unit": "LME_003",
+  "model": "CAL-2016_California_Current_2000-2014",
+  "period": "2000-2014",
+  "coverage": "Published 302,000 km² coastal domain from northern Vancouver Island to Punta Eugenia and the 2,000 m isobath. Approximate A 8–13%, B 60–90% are judgment ranges, not measured fractions; exact bathymetry unavailable. All 349 labels reviewed; 100% of reference 2019 landings assigned, with 37.3786% at Very low confidence. All three WARN diagnostics retained.",
+  "signed_review_date": "2026-11-14",
+  "signed_geographic_fit": [
+    {
+      "text": "A. Region covered by study: approximately 8.0–13%.\nB. Study area covered by region: approximately 60–90%.",
+      "paragraphs": [
+        [
+          {
+            "text": "A. Region covered by study: approximately 8.0–13%."
+          }
+        ],
+        [
+          {
+            "text": "B. Study area covered by region: approximately 60–90%."
+          }
+        ]
+      ]
+    }
+  ],
+  "reviewed_groups": "Following researcher review, all groups that have ge<0.01 are excluded from displayed PPR. Model loading, diagnostics and saved workbook calculations retain all groups.",
+  "signed_exclusions": [
+    "Albatross",
+    "Blue whale",
+    "Brandt's corm.",
+    "Brown Pelican",
+    "Cali. gull",
+    "Caspian tern",
+    "Cassin's auklet",
+    "Common murre",
+    "Dolphins",
+    "Double corm.",
+    "Fin whale",
+    "Fulmar",
+    "Fur seals",
+    "Gray whale",
+    "Harbor seals",
+    "Humpback whale",
+    "Kittiwake",
+    "Leach's S. Petrel",
+    "Minke whale",
+    "Murrelet",
+    "Pelagic cormorant",
+    "Pigeon Guillemot",
+    "Porpoises",
+    "Resident Orcas",
+    "Rhino. auklet",
+    "Sea Lions",
+    "Shearwater",
+    "Sperm whale",
+    "Transient Orcas",
+    "Tufted Puffin",
+    "Western Gull"
+  ],
+  "regional_overview_note": "VALIDATION REVIEW 2026-09-30: all 349 catch labels reviewed with separate membership/allocation confidence; 349 assigned and 0 unresolved. 37.3786% of 2019 landings and 19.3913% of independent simple-chain PPR rely on Very low analogues/broad composition. Source model and accepted solved B/EE, GS0.2 and detritus extensions preserved; GE/TE/With Egestion WARN retained. Fixed2000-2014 coefficients across1950-2019, source domain partial-LME. Assumptions and all candidates: validation_reports/CAL-2016_California_Current_2000-2014/taxon_audit.json.",
+  "NPP_method": "ens_median_tC_yr",
+  "NPP_units": "tC/year",
+  "solver_runtime_policy": {
+    "use_ge_floor": true,
+    "ge_floor": 0.03,
+    "seabirds": [
+      [
+        60,
+        "Common murre"
+      ],
+      [
+        61,
+        "Cassin's auklet"
+      ],
+      [
+        62,
+        "Rhino. auklet"
+      ],
+      [
+        63,
+        "Tufted Puffin"
+      ],
+      [
+        64,
+        "Cali. gull"
+      ],
+      [
+        65,
+        "Western Gull"
+      ],
+      [
+        66,
+        "Kittiwake"
+      ],
+      [
+        67,
+        "Albatross"
+      ],
+      [
+        68,
+        "Fulmar"
+      ],
+      [
+        69,
+        "Shearwater"
+      ],
+      [
+        70,
+        "Leach's S. Petrel"
+      ],
+      [
+        86,
+        "Brandt's corm."
+      ],
+      [
+        87,
+        "Double corm."
+      ],
+      [
+        88,
+        "Pelagic cormorant"
+      ],
+      [
+        89,
+        "Murrelet"
+      ],
+      [
+        90,
+        "Pigeon Guillemot"
+      ],
+      [
+        91,
+        "Caspian tern"
+      ],
+      [
+        92,
+        "Brown Pelican"
+      ]
+    ],
+    "use_ee_floor": true,
+    "ee_floor": 0.1,
+    "ee_threshold": 0.1,
+    "baseline_engine": {}
+  },
+  "constructor": {
+    "DC_tol": 0.001,
+    "default_gs": true,
+    "normalize_DC": false,
+    "underdetermined": false,
+    "weight_flow": 1.0,
+    "weight_guess": 1.0,
+    "zero_biomass_accum": false,
+    "zero_catch": false
+  },
+  "methods": {
+    "ge": {
+      "method": "new_GE",
+      "annual_status": "provisional: retained direct WARN; reviewed analogue/composition and source-stage assumptions; retained EE-floor ON 0.1 direct diagnosis: WARN",
+      "source_table": "PPR / Annual",
+      "settings": {
+        "description": "Primary solver, TE_option='GE' (should sit below TE).",
+        "kwargs": {
+          "DET_TE_vals": 1,
+          "TE_option": "GE",
+          "det_collapse_mode": "never",
+          "det_external_sppr": 0.0,
+          "det_open_mode": "none",
+          "det_theta": 1.0,
+          "fix_EE_0_cases": true,
+          "flat": false,
+          "return_sppr": true,
+          "short": false,
+          "thresholds": {
+            "b_fail": 1.0,
+            "b_warn": 0.7,
+            "balance_fail": 0.05,
+            "balance_warn": 0.01,
+            "dc_row_tol": 1e-06,
+            "ee_marginal": 0.001,
+            "model_balance_fail": 0.1,
+            "model_balance_warn": 0.0001,
+            "rho_living_fail": 1.0,
+            "rho_living_warn": 0.7,
+            "sppr_det_warn": 10.0
+          }
+        },
+        "mc_policy_origin": null,
+        "method": "new_GE",
+        "seed": null,
+        "source_resolved": true,
+        "target": "diagnose_sppr"
+      },
+      "direct_diagnostics": {
+        "balance": {
+          "inflow": 4028.2120682244563,
+          "is_balanced": true,
+          "outflow": 4028.2120682244554,
+          "rel_gap": 2.257812365310282e-16,
+          "status": "OK"
+        },
+        "config": {
+          "TE_option": "GE",
+          "det_collapse_mode": "never",
+          "det_external_sppr": 0.0,
+          "det_open_mode": "none",
+          "det_theta": 1.0,
+          "ee_floor": 0.1,
+          "ee_floor_assumption": {
+            "affected_groups": [
+              41
+            ],
+            "application_stage": "after GE floor on completed audited initialization",
+            "assumption": "Hypothetical non-fishery external mortality sink; not a published parameter correction",
+            "ee_floor": 0.1,
+            "ee_threshold": 0.1,
+            "external_mortality_export_total": 0.0011991178396151825,
+            "negative_detritus_stock_residuals": {},
+            "researcher_approval": "Original signed review is separate from this calculation assumption",
+            "use_ee_floor": true
+          },
+          "ee_threshold": 0.1,
+          "explicit_TE": false,
+          "ge_floor_assumption": {
+            "affected_groups": [
+              92,
+              91,
+              90,
+              89,
+              88,
+              87,
+              86,
+              85,
+              84,
+              83,
+              82,
+              81,
+              80,
+              79,
+              78,
+              77,
+              76,
+              75,
+              74,
+              73,
+              72,
+              71,
+              70,
+              69,
+              68,
+              67,
+              66,
+              65,
+              64,
+              63,
+              62,
+              61,
+              60,
+              49,
+              36
+            ],
+            "ge_floor": 0.03,
+            "ge_floor_export_total": 0.7154339011187736,
+            "use_ge_floor": true
+          },
+          "method": "single_detritus",
+          "model": null,
+          "use_ee_floor": true,
+          "would_pool": false
+        },
+        "divergence": {
+          "b": 0.1364495954536164,
+          "b_converges": true,
+          "expect_negatives": false,
+          "living_converges": true,
+          "max_sppr_det": 1.2910312532954613,
+          "max_sppr_group": {
+            "inv_te": 33.333333333333336,
+            "seq": 71,
+            "sppr": 6301.524931694119,
+            "tl": 2.4954859981485153
+          },
+          "max_tl_group": {
+            "inv_te": 33.333333333333336,
+            "seq": 77,
+            "sppr": 6193.04716689101,
+            "tl": 4.399872432010036
+          },
+          "n_negative_sources": 0,
+          "near_singular_te": [],
+          "rho_living": 0.22174240189505495,
+          "solve_error": null,
+          "sppr_det": {
+            "items": [
+              [
+                93,
+                1.2910312532954613
+              ]
+            ],
+            "type": "mapping"
+          },
+          "status": "OK"
+        },
+        "footprint": {
+          "npp": 4017.7139532242286,
+          "ppr2npp": 0.06271261089981721,
+          "ppr2npp_pp_only": 0.04358631224503702,
+          "ppr_all": 252.19839800405396,
+          "ppr_inner": 251.96133185531744,
+          "ppr_pp_only": 175.11733487647328
+        },
+        "model_input": {
+          "before_floor_ee0_groups": [],
+          "before_floor_ee_marginal_groups": [],
+          "dc_max_deviation": 3.000000026176508e-09,
+          "dc_rows_sum_to_1": true,
+          "diagnostic_basis": "effective calculation runtime",
+          "ee0_groups": [],
+          "ee_marginal_groups": [],
+          "external_mortality_export": 0.7181849635726799,
+          "has_catch": true,
+          "has_ee_issues": false,
+          "is_model_balanced": true,
+          "n_ee0": 0,
+          "n_ee_gt_1": 0,
+          "n_ee_marginal": 0,
+          "n_negative_catch": 0,
+          "n_zero_catch": 59,
+          "negative_detritus_stock_residuals": {},
+          "p_max_rel_residual": 4.3394468967112197e-16,
+          "q_max_rel_residual": 2.1926925158451112e-16,
+          "status": "OK",
+          "total_catch": 2.1728714398
+        },
+        "status": "OK",
+        "warnings": []
+      },
+      "evidence": "regions/LME/LME_003/papers/CAL-2016/models/CAL-2016_California_Current_2000-2014/results/diagnostics/method_coverage/execution-_a1zxqd9/new_GE.json.gz"
+    },
+    "te": {
+      "method": "new_TE_EEfix",
+      "annual_status": "provisional: retained direct WARN; reviewed analogue/composition and source-stage assumptions; retained EE-floor ON 0.1 direct diagnosis: WARN",
+      "source_table": "PPR / Annual",
+      "settings": {
+        "description": "Primary solver, TE_option='TE', EE=0 groups repaired.",
+        "kwargs": {
+          "DET_TE_vals": 1,
+          "TE_option": "TE",
+          "det_collapse_mode": "never",
+          "det_external_sppr": 0.0,
+          "det_open_mode": "none",
+          "det_theta": 1.0,
+          "fix_EE_0_cases": true,
+          "flat": false,
+          "return_sppr": true,
+          "short": false,
+          "thresholds": {
+            "b_fail": 1.0,
+            "b_warn": 0.7,
+            "balance_fail": 0.05,
+            "balance_warn": 0.01,
+            "dc_row_tol": 1e-06,
+            "ee_marginal": 0.001,
+            "model_balance_fail": 0.1,
+            "model_balance_warn": 0.0001,
+            "rho_living_fail": 1.0,
+            "rho_living_warn": 0.7,
+            "sppr_det_warn": 10.0
+          }
+        },
+        "mc_policy_origin": null,
+        "method": "new_TE_EEfix",
+        "seed": null,
+        "source_resolved": true,
+        "target": "diagnose_sppr"
+      },
+      "direct_diagnostics": {
+        "balance": {
+          "inflow": 4028.2120682244563,
+          "is_balanced": true,
+          "outflow": 4028.212068224456,
+          "rel_gap": 1.128906182655141e-16,
+          "status": "OK"
+        },
+        "config": {
+          "TE_option": "TE",
+          "det_collapse_mode": "never",
+          "det_external_sppr": 0.0,
+          "det_open_mode": "none",
+          "det_theta": 1.0,
+          "ee_floor": 0.1,
+          "ee_floor_assumption": {
+            "affected_groups": [
+              41
+            ],
+            "application_stage": "after GE floor on completed audited initialization",
+            "assumption": "Hypothetical non-fishery external mortality sink; not a published parameter correction",
+            "ee_floor": 0.1,
+            "ee_threshold": 0.1,
+            "external_mortality_export_total": 0.0011991178396151825,
+            "negative_detritus_stock_residuals": {},
+            "researcher_approval": "Original signed review is separate from this calculation assumption",
+            "use_ee_floor": true
+          },
+          "ee_threshold": 0.1,
+          "explicit_TE": false,
+          "ge_floor_assumption": {
+            "affected_groups": [
+              92,
+              91,
+              90,
+              89,
+              88,
+              87,
+              86,
+              85,
+              84,
+              83,
+              82,
+              81,
+              80,
+              79,
+              78,
+              77,
+              76,
+              75,
+              74,
+              73,
+              72,
+              71,
+              70,
+              69,
+              68,
+              67,
+              66,
+              65,
+              64,
+              63,
+              62,
+              61,
+              60,
+              49,
+              36
+            ],
+            "ge_floor": 0.03,
+            "ge_floor_export_total": 0.7154339011187736,
+            "use_ge_floor": true
+          },
+          "method": null,
+          "model": null,
+          "use_ee_floor": true,
+          "would_pool": false
+        },
+        "divergence": {
+          "b": 0.0,
+          "b_converges": true,
+          "expect_negatives": false,
+          "living_converges": true,
+          "max_sppr_det": 0.7789099607473537,
+          "max_sppr_group": {
+            "inv_te": 111.45931659429868,
+            "seq": 80,
+            "sppr": 21317.11510489958,
+            "tl": 3.68686699093093
+          },
+          "max_tl_group": {
+            "inv_te": 35.48073605251654,
+            "seq": 77,
+            "sppr": 20946.765864412977,
+            "tl": 4.399872432010036
+          },
+          "n_negative_sources": 0,
+          "near_singular_te": [],
+          "rho_living": 0.28540644475696886,
+          "solve_error": null,
+          "sppr_det": {
+            "items": [
+              [
+                93,
+                0.7789099607473537
+              ]
+            ],
+            "type": "mapping"
+          },
+          "status": "OK"
+        },
+        "footprint": {
+          "npp": 4017.7139532242286,
+          "ppr2npp": 0.15971673670263692,
+          "ppr2npp_pp_only": 0.12422295963877347,
+          "ppr_all": 642.7235025700955,
+          "ppr_inner": 641.6961616136247,
+          "ppr_pp_only": 499.09231825151033
+        },
+        "model_input": {
+          "before_floor_ee0_groups": [],
+          "before_floor_ee_marginal_groups": [],
+          "dc_max_deviation": 3.000000026176508e-09,
+          "dc_rows_sum_to_1": true,
+          "diagnostic_basis": "effective calculation runtime",
+          "ee0_groups": [],
+          "ee_marginal_groups": [],
+          "external_mortality_export": 0.7181849635726799,
+          "has_catch": true,
+          "has_ee_issues": false,
+          "is_model_balanced": true,
+          "n_ee0": 0,
+          "n_ee_gt_1": 0,
+          "n_ee_marginal": 0,
+          "n_negative_catch": 0,
+          "n_zero_catch": 59,
+          "negative_detritus_stock_residuals": {},
+          "p_max_rel_residual": 4.3394468967112197e-16,
+          "q_max_rel_residual": 2.1926925158451112e-16,
+          "status": "OK",
+          "total_catch": 2.1728714398
+        },
+        "status": "OK",
+        "warnings": [
+          "TE_option='TE' has no detritus recycling matrix: b reported as 0.0 (mortality-derived SPPR is written off as lost)"
+        ]
+      },
+      "evidence": "regions/LME/LME_003/papers/CAL-2016/models/CAL-2016_California_Current_2000-2014/results/diagnostics/method_coverage/execution-_a1zxqd9/new_TE_EEfix.json.gz"
+    },
+    "chain": {
+      "method": "simple trophic chain",
+      "annual_status": "ok",
+      "source_table": "Classic PPR / Annual"
+    },
+    "sppr95": {
+      "method": "SPPR_1995_TE0.1",
+      "annual_status": "ok",
+      "source_table": "PPR / Annual",
+      "settings": {
+        "description": "Pauly & Christensen (1995): per-group TE^(1-TL) with global_TE=0.1.",
+        "kwargs": {
+          "global_TE": 0.1,
+          "weights": "consumption"
+        },
+        "mc_policy_origin": null,
+        "method": "SPPR_1995_TE0.1",
+        "seed": null,
+        "source_resolved": false,
+        "target": "SPPR_1995"
+      },
+      "direct_diagnostics": null,
+      "evidence": "regions/LME/LME_003/papers/CAL-2016/models/CAL-2016_California_Current_2000-2014/results/diagnostics/method_coverage/execution-_a1zxqd9/SPPR_1995_TE0.1.json.gz"
+    }
+  },
+  "checks_against_workbook": 88,
+  "sources": {
+    "regions/LME/LME_003/LME_003.xlsx": "44c2ed5762ff3b004c9c5d984b66678474a652046ec8471c5dd5372a05fc96e1",
+    "Project.xlsx": "76d69b7c1b1c302ce3b3038ace58ea6532063cfa77de836c72e7aca172b26655",
+    "regions/LME/LME_003/papers/CAL-2016/models/CAL-2016_California_Current_2000-2014/model.json": "18ed0ba93eb9c95ce305fc03fc36cc189b4cd365d9482fd8be30f398c2508925",
+    "regions/LME/LME_003/papers/CAL-2016/models/CAL-2016_California_Current_2000-2014/results/result_manifest.json": "3adb291b4fb40ac3c3170766abd82b1c08ceb8cc4591b3f192437918b5924ef4",
+    "regions/LME/LME_003/papers/CAL-2016/models/CAL-2016_California_Current_2000-2014/model_validation/validation.docx": "64d7df9a743268bf9808c988144c8e5a7d0005b4297b8f017b2710e5b0062c3c",
+    "regions/LME/LME_003/papers/CAL-2016/models/CAL-2016_California_Current_2000-2014/results/diagnostics/method_coverage/execution-_a1zxqd9/new_GE.json.gz": "905f6e896ca3bac1482863e59c4f165db6a8b857def33305d825f9529e3e74b4",
+    "regions/LME/LME_003/papers/CAL-2016/models/CAL-2016_California_Current_2000-2014/results/diagnostics/method_coverage/execution-_a1zxqd9/new_TE_EEfix.json.gz": "c1696273a3d0599f4f676ea2314dbea36029ceef929da68f869996defe2acc9d",
+    "regions/LME/LME_003/papers/CAL-2016/models/CAL-2016_California_Current_2000-2014/results/diagnostics/method_coverage/execution-_a1zxqd9/SPPR_1995_TE0.1.json.gz": "87d5450895c464f33ee4530524378d847fa247802033882113c9faff50cb32a6"
+  }
+}

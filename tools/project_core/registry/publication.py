@@ -41,9 +41,12 @@ def _replacement_access(path):
     result['attributes'] = path.stat().st_file_attributes
     try:
         import psutil
+    except ImportError:
+        return result
+    try:
         result['own_open_handles'] = [x.path for x in psutil.Process().open_files()
                                       if os.path.normcase(x.path) == os.path.normcase(str(path))]
-    except (ImportError, OSError):
+    except (psutil.Error, OSError):
         pass
     return result
 
@@ -53,8 +56,8 @@ def guarded_replace(staged, destination, *, expected_sha256):
 
     A configured publication journal is flushed before the OS call. Recovery
     can recognize only the intended postimage, never an arbitrary current file.
-    At most two retries follow a denial, only while native delete access is
-    available, no own reader is open, and exact target/staged hashes still match.
+    Retry transient Windows denials while native delete access is available
+    or another process briefly holds the file. The exact hashes must match.
     """
     staged, destination = Path(staged).resolve(), Path(destination).resolve()
     after = _fingerprint(staged)
@@ -73,7 +76,7 @@ def guarded_replace(staged, destination, *, expected_sha256):
     if _fingerprint(destination) != expected_sha256 or _fingerprint(staged) != after:
         raise ValueError('Atomic replacement changed after journaling: ' + str(destination))
     try:
-        for attempt in range(3):
+        for attempt in range(6):
             try:
                 os.replace(staged, destination)
                 break
@@ -91,9 +94,11 @@ def guarded_replace(staged, destination, *, expected_sha256):
                             stream.flush(); os.fsync(stream.fileno())
                 if _fingerprint(destination) != expected_sha256 or _fingerprint(staged) != after:
                     raise ValueError('Atomic replacement changed during denial: ' + str(destination)) from error
-                if attempt == 2 or not state['delete_access'] or state['own_open_handles'] != []:
+                transient = getattr(error, 'winerror', None) in {5, 32, 33}
+                access_may_clear = state['delete_access'] or state.get('native_error') in {32, 33}
+                if attempt == 5 or not transient or not access_may_clear or state['own_open_handles']:
                     raise
-                time.sleep(0.15 * (attempt + 1))
+                time.sleep(.2 * (2 ** attempt))
                 if _fingerprint(destination) != expected_sha256 or _fingerprint(staged) != after:
                     raise ValueError('Atomic replacement changed before retry: ' + str(destination)) from error
     finally:

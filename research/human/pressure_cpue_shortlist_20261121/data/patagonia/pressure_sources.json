@@ -1,0 +1,431 @@
+{
+  "unit": "LME_014",
+  "model": "PAT2024_FalklandShelf_2020_native",
+  "period": "2020",
+  "coverage": "Falkland shelf at depths up to 300 m; reported study area approximately 200000 km², target geodesic area 1170515.946 km². If nearly all reported study area lies within the target, A is approximately 17.09% and B approximately 100%. These are conditional reported-area/subarea estimates, not a measured polygon intersection or independently verified containment. The source figures do not define a recoverable model shelf contour. The inherited rectangle is removed from the live article display; source figures, historical footprint and target boundary remain retained.",
+  "signed_review_date": "2026-11-14",
+  "signed_geographic_fit": [
+    {
+      "text": "A — region covered by study: approximately 17%.\nB — study covered by region: approximately 100% (conditional estimates).",
+      "paragraphs": [
+        [
+          {
+            "text": "A — region covered by study: approximately 17%."
+          }
+        ],
+        [
+          {
+            "text": "B — study covered by region: approximately 100% (conditional estimates)."
+          }
+        ]
+      ]
+    }
+  ],
+  "reviewed_groups": "Following researcher review, no model groups are excluded from displayed PPR. Model loading, diagnostics and saved workbook calculations retain all groups.",
+  "signed_exclusions": [],
+  "regional_overview_note": "PROVISIONAL: all250catch labels reviewed and assigned;2019landings Verylow share 32.676936% and independentclassicPPR share 6.237314%. Source2020Falkland shelf remains subregional; coupled B/EEcompletion/native discard routing unchanged; GE/TE/WithEgestion WARN. See validation_reports/PAT2024_FalklandShelf_2020_native/reports_index.md.",
+  "NPP_method": "ens_median_tC_yr",
+  "NPP_units": "tC/year",
+  "solver_runtime_policy": {
+    "use_ge_floor": true,
+    "ge_floor": 0.03,
+    "seabirds": [
+      [
+        21,
+        "Penguins"
+      ],
+      [
+        25,
+        "Seabirds"
+      ]
+    ],
+    "use_ee_floor": true,
+    "ee_floor": 0.1,
+    "ee_threshold": 0.1,
+    "baseline_engine": {}
+  },
+  "constructor": {
+    "DC_tol": 0.001,
+    "default_gs": true,
+    "ee_floor": 0.1,
+    "ee_threshold": 0.1,
+    "normalize_DC": false,
+    "underdetermined": false,
+    "use_ee_floor": true,
+    "zero_biomass_accum": true,
+    "zero_catch": true
+  },
+  "methods": {
+    "ge": {
+      "method": "new_GE",
+      "annual_status": "provisional: assumed size/stage allocations; see allocation ledger; GE/TE WARN: separate Discards35 residual -0.20750363203745528; approved source returns once to Detritus36; EE floor ON 0.1",
+      "source_table": "PPR / Annual",
+      "settings": {
+        "description": "Primary solver, TE_option='GE' (should sit below TE).",
+        "kwargs": {
+          "DET_TE_vals": 1,
+          "TE_option": "GE",
+          "det_collapse_mode": "never",
+          "det_external_sppr": 0.0,
+          "det_open_mode": "none",
+          "det_theta": 1.0,
+          "fix_EE_0_cases": true,
+          "flat": false,
+          "return_sppr": true,
+          "short": false,
+          "thresholds": {
+            "b_fail": 1.0,
+            "b_warn": 0.7,
+            "balance_fail": 0.05,
+            "balance_warn": 0.01,
+            "dc_row_tol": 1e-06,
+            "ee_marginal": 0.001,
+            "model_balance_fail": 0.1,
+            "model_balance_warn": 0.0001,
+            "rho_living_fail": 1.0,
+            "rho_living_warn": 0.7,
+            "sppr_det_warn": 10.0
+          }
+        },
+        "mc_policy_origin": null,
+        "method": "new_GE",
+        "seed": null,
+        "source_resolved": true,
+        "target": "diagnose_sppr"
+      },
+      "direct_diagnostics": {
+        "balance": {
+          "inflow": 971.6366492204323,
+          "is_balanced": true,
+          "outflow": 971.6366492204324,
+          "rel_gap": 1.1700550592943333e-16,
+          "status": "OK"
+        },
+        "config": {
+          "TE_option": "GE",
+          "det_collapse_mode": "never",
+          "det_external_sppr": 0.0,
+          "det_open_mode": "none",
+          "det_theta": 1.0,
+          "ee_floor": 0.1,
+          "ee_floor_assumption": {
+            "affected_groups": [
+              32,
+              27,
+              12,
+              5,
+              4,
+              1
+            ],
+            "application_stage": "after GE floor on completed audited initialization",
+            "assumption": "Hypothetical non-fishery external mortality sink; not a published parameter correction",
+            "ee_floor": 0.1,
+            "ee_threshold": 0.1,
+            "external_mortality_export_total": 65.51878923331611,
+            "negative_detritus_stock_residuals": {
+              "35": -0.20750363203745528
+            },
+            "researcher_approval": "Original signed review is separate from this calculation assumption",
+            "use_ee_floor": true
+          },
+          "ee_threshold": 0.1,
+          "explicit_TE": false,
+          "ge_floor_assumption": {
+            "affected_groups": [
+              26,
+              25,
+              21
+            ],
+            "ge_floor": 0.03,
+            "ge_floor_export_total": 0.023212709028344033,
+            "use_ge_floor": true
+          },
+          "method": "multi_detritus",
+          "model": null,
+          "use_ee_floor": true,
+          "would_pool": false
+        },
+        "divergence": {
+          "b": 0.03155279742372884,
+          "b_converges": true,
+          "expect_negatives": false,
+          "living_converges": true,
+          "max_sppr_det": 1.0670160724168858,
+          "max_sppr_group": {
+            "inv_te": 10.6250005355105,
+            "seq": 27,
+            "sppr": 1136.6134653910885,
+            "tl": 2.8602631395354616
+          },
+          "max_tl_group": {
+            "inv_te": 1.7094017721021928,
+            "seq": 33,
+            "sppr": 106.28926281889864,
+            "tl": 3.7240484677664725
+          },
+          "n_negative_sources": 0,
+          "near_singular_te": [],
+          "rho_living": 0.28190652555469514,
+          "solve_error": null,
+          "sppr_det": {
+            "items": [
+              [
+                35,
+                0.0
+              ],
+              [
+                36,
+                1.0670160724168858
+              ]
+            ],
+            "type": "mapping"
+          },
+          "status": "OK"
+        },
+        "footprint": {
+          "npp": 960.4455346019244,
+          "ppr2npp": 0.03322408143556148,
+          "ppr2npp_pp_only": 0.021745542965278506,
+          "ppr_all": 35.357145536579345,
+          "ppr_inner": 31.909920656035716,
+          "ppr_pp_only": 20.88540963849603
+        },
+        "model_input": {
+          "before_floor_ee0_groups": [
+            1
+          ],
+          "before_floor_ee_marginal_groups": [],
+          "dc_max_deviation": 1.1856172932311893e-07,
+          "dc_rows_sum_to_1": true,
+          "diagnostic_basis": "effective calculation runtime",
+          "ee0_groups": [],
+          "ee_marginal_groups": [],
+          "external_mortality_export": 65.57041416540554,
+          "has_catch": true,
+          "has_ee_issues": false,
+          "is_model_balanced": true,
+          "n_ee0": 0,
+          "n_ee_gt_1": 0,
+          "n_ee_marginal": 0,
+          "n_negative_catch": 0,
+          "n_zero_catch": 9,
+          "negative_detritus_stock_residuals": {
+            "35": -0.20750363203745528
+          },
+          "p_max_rel_residual": 1.6724311166010748e-14,
+          "q_max_rel_residual": 1.0816376129758058e-15,
+          "status": "WARN",
+          "total_catch": 0.9408370594280631
+        },
+        "status": "WARN",
+        "warnings": [
+          "Negative detritus stock residuals remain unexplained limitations, not evidenced source supply: {'35': -0.20750363203745528}"
+        ]
+      },
+      "evidence": "regions/LME/LME_014/papers/PAT-2023/models/PAT2024_FalklandShelf_2020_native/results/diagnostics/method_coverage/execution-iq1b8y21/new_GE.json.gz"
+    },
+    "te": {
+      "method": "new_TE_EEfix",
+      "annual_status": "provisional: assumed size/stage allocations; see allocation ledger; GE/TE WARN: separate Discards35 residual -0.20750363203745528; approved source returns once to Detritus36; EE floor ON 0.1",
+      "source_table": "PPR / Annual",
+      "settings": {
+        "description": "Primary solver, TE_option='TE', EE=0 groups repaired.",
+        "kwargs": {
+          "DET_TE_vals": 1,
+          "TE_option": "TE",
+          "det_collapse_mode": "never",
+          "det_external_sppr": 0.0,
+          "det_open_mode": "none",
+          "det_theta": 1.0,
+          "fix_EE_0_cases": true,
+          "flat": false,
+          "return_sppr": true,
+          "short": false,
+          "thresholds": {
+            "b_fail": 1.0,
+            "b_warn": 0.7,
+            "balance_fail": 0.05,
+            "balance_warn": 0.01,
+            "dc_row_tol": 1e-06,
+            "ee_marginal": 0.001,
+            "model_balance_fail": 0.1,
+            "model_balance_warn": 0.0001,
+            "rho_living_fail": 1.0,
+            "rho_living_warn": 0.7,
+            "sppr_det_warn": 10.0
+          }
+        },
+        "mc_policy_origin": null,
+        "method": "new_TE_EEfix",
+        "seed": null,
+        "source_resolved": true,
+        "target": "diagnose_sppr"
+      },
+      "direct_diagnostics": {
+        "balance": {
+          "inflow": 971.6366492204323,
+          "is_balanced": true,
+          "outflow": 971.6366492204322,
+          "rel_gap": 1.1700550592943333e-16,
+          "status": "OK"
+        },
+        "config": {
+          "TE_option": "TE",
+          "det_collapse_mode": "never",
+          "det_external_sppr": 0.0,
+          "det_open_mode": "none",
+          "det_theta": 1.0,
+          "ee_floor": 0.1,
+          "ee_floor_assumption": {
+            "affected_groups": [
+              32,
+              27,
+              12,
+              5,
+              4,
+              1
+            ],
+            "application_stage": "after GE floor on completed audited initialization",
+            "assumption": "Hypothetical non-fishery external mortality sink; not a published parameter correction",
+            "ee_floor": 0.1,
+            "ee_threshold": 0.1,
+            "external_mortality_export_total": 65.51878923331611,
+            "negative_detritus_stock_residuals": {
+              "35": -0.20750363203745528
+            },
+            "researcher_approval": "Original signed review is separate from this calculation assumption",
+            "use_ee_floor": true
+          },
+          "ee_threshold": 0.1,
+          "explicit_TE": false,
+          "ge_floor_assumption": {
+            "affected_groups": [
+              26,
+              25,
+              21
+            ],
+            "ge_floor": 0.03,
+            "ge_floor_export_total": 0.023212709028344033,
+            "use_ge_floor": true
+          },
+          "method": "multi_detritus",
+          "model": null,
+          "use_ee_floor": true,
+          "would_pool": false
+        },
+        "divergence": {
+          "b": 0.0013697313314905814,
+          "b_converges": true,
+          "expect_negatives": false,
+          "living_converges": true,
+          "max_sppr_det": 0.9407450141624879,
+          "max_sppr_group": {
+            "inv_te": 106.25000535510503,
+            "seq": 27,
+            "sppr": 103338.46357512452,
+            "tl": 2.8602631395354616
+          },
+          "max_tl_group": {
+            "inv_te": 2.011060851946783,
+            "seq": 33,
+            "sppr": 208.24346064313286,
+            "tl": 3.7240484677664725
+          },
+          "n_negative_sources": 0,
+          "near_singular_te": [],
+          "rho_living": 0.30979371310957526,
+          "solve_error": null,
+          "sppr_det": {
+            "items": [
+              [
+                35,
+                0.0
+              ],
+              [
+                36,
+                0.9407450141624879
+              ]
+            ],
+            "type": "mapping"
+          },
+          "status": "OK"
+        },
+        "footprint": {
+          "npp": 960.4455346019244,
+          "ppr2npp": 0.08593214219147516,
+          "ppr2npp_pp_only": 0.06274922008290175,
+          "ppr_all": 89.08138831537859,
+          "ppr_inner": 82.53314224657994,
+          "ppr_pp_only": 60.26720822837638
+        },
+        "model_input": {
+          "before_floor_ee0_groups": [
+            1
+          ],
+          "before_floor_ee_marginal_groups": [],
+          "dc_max_deviation": 1.1856172932311893e-07,
+          "dc_rows_sum_to_1": true,
+          "diagnostic_basis": "effective calculation runtime",
+          "ee0_groups": [],
+          "ee_marginal_groups": [],
+          "external_mortality_export": 65.57041416540554,
+          "has_catch": true,
+          "has_ee_issues": false,
+          "is_model_balanced": true,
+          "n_ee0": 0,
+          "n_ee_gt_1": 0,
+          "n_ee_marginal": 0,
+          "n_negative_catch": 0,
+          "n_zero_catch": 9,
+          "negative_detritus_stock_residuals": {
+            "35": -0.20750363203745528
+          },
+          "p_max_rel_residual": 1.6724311166010748e-14,
+          "q_max_rel_residual": 1.0816376129758058e-15,
+          "status": "WARN",
+          "total_catch": 0.9408370594280631
+        },
+        "status": "WARN",
+        "warnings": [
+          "Negative detritus stock residuals remain unexplained limitations, not evidenced source supply: {'35': -0.20750363203745528}"
+        ]
+      },
+      "evidence": "regions/LME/LME_014/papers/PAT-2023/models/PAT2024_FalklandShelf_2020_native/results/diagnostics/method_coverage/execution-iq1b8y21/new_TE_EEfix.json.gz"
+    },
+    "chain": {
+      "method": "simple trophic chain",
+      "annual_status": "ok",
+      "source_table": "Classic PPR / Annual"
+    },
+    "sppr95": {
+      "method": "SPPR_1995_TE0.1",
+      "annual_status": "ok",
+      "source_table": "PPR / Annual",
+      "settings": {
+        "description": "Pauly & Christensen (1995): per-group TE^(1-TL) with global_TE=0.1.",
+        "kwargs": {
+          "global_TE": 0.1,
+          "weights": "consumption"
+        },
+        "mc_policy_origin": null,
+        "method": "SPPR_1995_TE0.1",
+        "seed": null,
+        "source_resolved": false,
+        "target": "SPPR_1995"
+      },
+      "direct_diagnostics": null,
+      "evidence": "regions/LME/LME_014/papers/PAT-2023/models/PAT2024_FalklandShelf_2020_native/results/diagnostics/method_coverage/execution-iq1b8y21/SPPR_1995_TE0.1.json.gz"
+    }
+  },
+  "checks_against_workbook": 88,
+  "sources": {
+    "regions/LME/LME_014/LME_014.xlsx": "145483c65faf0c5f0b50c2034f0a3889bc41d448efe254a5f5c40822b0a72986",
+    "Project.xlsx": "76d69b7c1b1c302ce3b3038ace58ea6532063cfa77de836c72e7aca172b26655",
+    "regions/LME/LME_014/papers/PAT-2023/models/PAT2024_FalklandShelf_2020_native/model.json": "9880e521a406974367530ffb06f13392714dba57b9645c38a1b1448926d83d17",
+    "regions/LME/LME_014/papers/PAT-2023/models/PAT2024_FalklandShelf_2020_native/results/result_manifest.json": "7dfee361dcc07ab719f5f625889d3a61c2bd70249ca1bbf526cb75b08879e4d7",
+    "regions/LME/LME_014/papers/PAT-2023/models/PAT2024_FalklandShelf_2020_native/model_validation/validation.docx": "2854655b494fc8d9220c86962da02f043d9f1180a86dc9bb77d310787af072be",
+    "regions/LME/LME_014/papers/PAT-2023/models/PAT2024_FalklandShelf_2020_native/results/diagnostics/method_coverage/execution-iq1b8y21/new_GE.json.gz": "c9830d6f9d6c5ac3772a41a160028bd695cd57859614a85ffd412f475c1703ba",
+    "regions/LME/LME_014/papers/PAT-2023/models/PAT2024_FalklandShelf_2020_native/results/diagnostics/method_coverage/execution-iq1b8y21/new_TE_EEfix.json.gz": "f7ba21ee4857863dbc15179c31892c0cb5b9cf220799ae51dbb78fddc0d39067",
+    "regions/LME/LME_014/papers/PAT-2023/models/PAT2024_FalklandShelf_2020_native/results/diagnostics/method_coverage/execution-iq1b8y21/SPPR_1995_TE0.1.json.gz": "431a64d82edb45b2b91bfa90007bbc5a5788ed46e8a4b503018574340950aa6a"
+  }
+}

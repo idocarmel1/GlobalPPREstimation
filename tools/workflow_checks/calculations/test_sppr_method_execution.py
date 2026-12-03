@@ -27,6 +27,14 @@ FLAGS = {'constructor': {'underdetermined': True, 'zero_catch': True,
 
 
 class EvidenceTests(unittest.TestCase):
+    def test_audited_constructor_does_not_infer_ge_floor_on_from_historical_omission(self):
+        self.assertFalse(coverage._constructor(FLAGS)['use_ge_floor'])
+        explicit = copy.deepcopy(FLAGS)
+        explicit['constructor'].update(use_ge_floor=True, ge_floor=.04)
+        configured = coverage._constructor(explicit)
+        self.assertTrue(configured['use_ge_floor'])
+        self.assertEqual(configured['ge_floor'], .04)
+
     def test_runtime_evidence_preserves_internal_discard_return_identity(self):
         returns = pd.DataFrame([[0.25, 0.75], [0., 0.]], index=[8, 3], columns=[21, 22])
         metadata = {'status': 'complete', 'source': 'explicit fleet routing',

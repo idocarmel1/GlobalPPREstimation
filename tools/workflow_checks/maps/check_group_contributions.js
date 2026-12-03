@@ -58,6 +58,19 @@ const reviewed=copy(db);reviewed.units.A.models[0].display_ppr_excluded_group_id
 out=build(state,reviewed);assert.deepEqual(copy(ids(out.breakdown)),['g7','g6','g5','g4','g3']);checkTotals(out);
 out=build({...state,group_selections:{'A::m':selected}},reviewed);
 assert.deepEqual(copy(ids(out.breakdown)),['g8','g7','g6','g5','g4']);checkTotals(out);
+const mammalReview=copy(db),mammalModel=mammalReview.units.A.models[0];
+Object.assign(mammalModel.group_data.groups[6],{id:'Seabirds',name:'Seabirds'});
+Object.assign(mammalModel.group_data.groups[7],{id:'ToothedWhales',name:'ToothedWhales'});
+mammalModel.researcher_review={status:'Validated by researcher',excluded_group_ids:['Seabirds','ToothedWhales']};
+const mammalSnapshot=JSON.stringify(mammalReview);
+out=build(state,mammalReview);
+assert.deepEqual(copy(ids(out.breakdown)),['ToothedWhales','g6','g5','g4','g3']);
+checkTotals(out);
+const mammalPoint=engine.aggregate(mammalReview,{...state,method:'EwE'}).points[0];
+assert.deepEqual([mammalPoint.value,mammalPoint.catch,mammalPoint.covered_catch],[29,7,7]);
+out=build({...state,group_selections:{'A::m':selected.slice(0,6)}},mammalReview);
+assert.equal(out.result.points[0].value,21,'A manual subset can still omit the mammal layer');
+assert.equal(JSON.stringify(mammalReview),mammalSnapshot,'Trend calculations preserve the signed record');
 // Original fractional allocation is retained when one of the two groups is unchecked.
 const fractional=copy(db),fm=fractional.units.A.models[0];
 fm.group_data.mappings[0]=[[0,.25],[7,.75]];
